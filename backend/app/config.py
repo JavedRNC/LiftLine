@@ -1,0 +1,68 @@
+"""Settings, all from environment. No secret ever lives in code."""
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+DEV_SECRET = "dev-only-secret-do-not-use-in-prod-0000000"
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    env: str = "dev"  # dev | test | prod
+    secret_key: str = DEV_SECRET
+    database_url: str = "sqlite:///./gym_dev.db"
+    cors_origins: str = "http://localhost:3000"
+    access_token_minutes: int = 60 * 24 * 7
+
+    # bcrypt cost: 12 for user-chosen, 8 for system-generated temp passwords
+    bcrypt_rounds_user: int = 12
+    bcrypt_rounds_temp: int = 8
+
+    # Client IP: behind Render's proxy we take the LAST X-Forwarded-For entry.
+    trust_proxy: bool = True
+    # Only honour CF-Connecting-IP when actually behind Cloudflare.
+    behind_cloudflare: bool = False
+
+    # Request gate (bulkhead protecting the DB pool) — keep pool+overflow >= 2*max_active
+    gate_max_active: int = 8
+    gate_wait_seconds: float = 5.0
+    gate_max_waiting: int = 64
+    db_pool_size: int = 10
+    db_max_overflow: int = 10
+
+    # Bootstrap / recovery
+    superadmin_login: str | None = None
+    superadmin_password: str | None = None
+    admin_reset_password: str | None = None  # set, boot once, then REMOVE the var
+    seed_demo: bool = False
+    demo_password: str | None = None
+
+    # Integrations (Phase 2+)
+    razorpay_key_id: str | None = None
+    razorpay_key_secret: str | None = None
+    cloudinary_url: str | None = None
+
+    @property
+    def cors_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def is_prod(self) -> bool:
+        return self.env == "prod"
+
+    def validate_runtime(self) -> None:
+        """Refuse to boot prod with an unsafe configuration."""
+        if not self.is_prod:
+            return
+        if self.secret_key == DEV_SECRET or len(self.secret_key) < 32:
+            raise RuntimeError("SECRET_KEY must be set to a random value of >= 32 chars in prod")
+        if self.database_url.startswith("sqlite"):
+            raise RuntimeError("SQLite is not allowed in prod; set DATABASE_URL to Postgres")
+        if "*" in self.cors_list:
+            raise RuntimeError("Wildcard CORS is not allowed in prod")
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

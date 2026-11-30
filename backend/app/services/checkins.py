@@ -1,0 +1,31 @@
+from fastapi import HTTPException, Request, status
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from ..audit import audit
+from ..models import CheckIn, Member, User
+from ..schemas import CheckInIn
+from ..tenancy import get_scoped_or_404
+from .common import gym_of, gym_today
+from .members import current_membership
+
+
+def check_in(db: Session, request: Request, actor: User, data: CheckInIn) -> CheckIn:
+    member = get_scoped_or_404(db, Member, data.member_id, actor)
+    if not member.active:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Member is inactive")
+    today = gym_today(gym_of(db, actor))
+    if current_membership(db, member, today) is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "No active membership for today")
+    already = db.scalar(select(CheckIn.id).where(CheckIn.gym_id == actor.gym_id,
+                                                 CheckIn.member_id == member.id,
+                                                 CheckIn.day == today))
+    if already:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Already checked in today")
+    ci = CheckIn(gym_id=actor.gym_id, member_id=member.id, day=today, method=data.method,
+                 by=actor.id)
+    db.add(ci)
+    db.flush()
+    audit(db, request, actor, "checkin.create", "checkin", ci.id, {"member_id": member.id})
+    db.commit()
+    return ci

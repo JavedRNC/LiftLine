@@ -1,0 +1,21 @@
+# Local dev: API + Postgres.  docker compose up --build
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: gym
+      POSTGRES_PASSWORD: gym-local-only
+      POSTGRES_DB: gym
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+
+  api:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://gym:gym-local-only@db:5432/gym
+    ports: ["8000:8000"]
+    depends_on: [db]
+
+volumes:
+  pgdata:

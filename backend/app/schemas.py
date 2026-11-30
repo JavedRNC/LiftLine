@@ -1,0 +1,246 @@
+"""Pydantic v2 request/response models."""
+from datetime import date, datetime
+from typing import Generic, Literal, TypeVar
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
+
+T = TypeVar("T")
+
+# bcrypt only uses the first 72 bytes; cap length so nothing is silently ignored.
+Password = Field(min_length=8, max_length=72)
+Phone = Field(min_length=6, max_length=20, pattern=r"^\+?[0-9 \-]{6,20}$")
+Code = Field(min_length=2, max_length=32, pattern=r"^[a-z0-9][a-z0-9\-]*$")
+
+
+class ORM(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+
+class Page(BaseModel, Generic[T]):
+    items: list[T]
+    total: int
+    page: int
+    page_size: int
+
+
+# ---------------------------------------------------------------- auth
+class LoginIn(BaseModel):
+    gym_code: str | None = Field(default=None, max_length=32)  # omitted only by super_admin
+    login_id: str = Field(min_length=1, max_length=64)
+    password: str = Field(min_length=1, max_length=128)
+
+
+class TokenOut(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    must_change_password: bool
+    role: str
+
+
+class PasswordChangeIn(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Password
+
+
+class MeOut(ORM):
+    id: int
+    gym_id: int | None
+    login_id: str
+    name: str
+    role: str
+    must_change_password: bool
+    permissions: list[str] = []
+    member_id: int | None = None
+
+
+# ---------------------------------------------------------------- platform
+class GymCreate(BaseModel):
+    code: str = Code
+    name: str = Field(min_length=1, max_length=120)
+    phone: str | None = None
+    address: str | None = None
+    timezone: str = "Asia/Kolkata"
+    saas_plan_code: str = "starter"
+    owner_login_id: str = Field(min_length=3, max_length=64)
+    owner_name: str = Field(min_length=1, max_length=120)
+
+
+class GymOut(ORM):
+    id: int
+    code: str
+    name: str
+    phone: str | None
+    timezone: str
+    currency: str
+    suspended: bool
+    saas_plan_id: int | None
+
+
+class GymCreated(BaseModel):
+    gym: GymOut
+    owner_login_id: str
+    owner_temp_password: str  # shown once, must be changed at first login
+
+
+class GymUpdate(BaseModel):
+    name: str | None = None
+    suspended: bool | None = None
+    saas_plan_code: str | None = None
+
+
+# ---------------------------------------------------------------- staff
+class StaffCreate(BaseModel):
+    login_id: str = Field(min_length=3, max_length=64)
+    name: str = Field(min_length=1, max_length=120)
+    role: Literal["manager", "trainer", "front_desk"]
+    permissions: list[str] = []
+
+
+class StaffOut(ORM):
+    id: int
+    login_id: str
+    name: str
+    role: str
+    permissions: list[str]
+    active: bool
+
+
+class StaffCreated(BaseModel):
+    staff: StaffOut
+    temp_password: str
+
+
+# ---------------------------------------------------------------- plans
+class PlanIn(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    duration_days: int = Field(ge=1, le=3660)
+    price_paise: int = Field(ge=0)
+    joining_fee_paise: int = Field(default=0, ge=0)
+    description: str | None = None
+    active: bool = True
+
+
+class PlanOut(ORM):
+    id: int
+    name: str
+    duration_days: int
+    price_paise: int
+    joining_fee_paise: int
+    description: str | None
+    active: bool
+
+
+# ---------------------------------------------------------------- members
+class MemberIn(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    phone: str = Phone
+    email: EmailStr | None = None
+    dob: date | None = None
+    gender: Literal["male", "female", "other"] | None = None
+    emergency_contact: str | None = Field(default=None, max_length=120)
+    join_date: date | None = None
+    health_notes: str | None = None
+
+
+class MemberCreate(MemberIn):
+    create_login: bool = True
+
+
+class MemberUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+    phone: str | None = Field(default=None, min_length=6, max_length=20,
+                              pattern=r"^\+?[0-9 \-]{6,20}$")
+    email: EmailStr | None = None
+    dob: date | None = None
+    gender: Literal["male", "female", "other"] | None = None
+    emergency_contact: str | None = None
+    health_notes: str | None = None
+
+
+class MemberOut(ORM):
+    id: int
+    name: str
+    phone: str
+    email: str | None
+    dob: date | None
+    gender: str | None
+    photo_url: str | None
+    emergency_contact: str | None
+    join_date: date
+    active: bool
+    user_id: int | None
+
+
+class MemberDetail(MemberOut):
+    health_notes: str | None
+    current_membership: "MembershipOut | None" = None
+
+
+class MemberCreated(BaseModel):
+    member: MemberOut
+    login_id: str | None = None
+    temp_password: str | None = None  # shown once
+
+
+# ---------------------------------------------------------------- memberships & payments
+class MembershipSell(BaseModel):
+    member_id: int
+    plan_id: int
+    start_date: date | None = None  # defaults to today, or the day after the current one ends
+
+
+class MembershipOut(ORM):
+    id: int
+    member_id: int
+    membership_plan_id: int
+    start_date: date
+    end_date: date
+    status: str
+    amount_due_paise: int
+    freeze_days_used: int
+
+
+class PaymentIn(BaseModel):
+    membership_id: int
+    method: Literal["cash", "upi", "card"]
+    amount_paise: int = Field(gt=0)
+
+
+class PaymentOut(ORM):
+    id: int
+    member_id: int
+    membership_id: int | None
+    amount_paise: int
+    method: str
+    status: str
+    invoice_no: str | None
+    paid_at: datetime | None
+    taken_by: int | None
+
+
+# ---------------------------------------------------------------- check-ins
+class CheckInIn(BaseModel):
+    member_id: int
+    method: Literal["qr", "manual", "biometric"] = "manual"
+
+
+class CheckInOut(ORM):
+    id: int
+    member_id: int
+    at: datetime
+    day: date
+    method: str
+    by: int | None
+
+
+# ---------------------------------------------------------------- dashboard
+class DashboardOut(BaseModel):
+    active_members: int
+    todays_checkins: int
+    revenue_today_paise: int
+    revenue_month_paise: int
+    new_members_month: int
+    expiring_7_days: int
+
+
+MemberDetail.model_rebuild()

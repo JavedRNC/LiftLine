@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+*.db
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+node_modules/
+.expo/
+.next/
+dist/
+build/
+*.log
+.DS_Store
+credentials*.xlsx
