@@ -196,7 +196,7 @@ def _settings_out(gym: Gym) -> GymSettingsOut:
 
 @router.get("/gym", response_model=GymSettingsOut)
 def get_gym(user: User = Depends(current_user), db: Session = Depends(get_db)):
-    gym = gym_of(db, user)
+    gym = gym_of(db, user) if user.gym_id is not None else None
     if gym is None:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Not allowed")
     out = _settings_out(gym)
@@ -207,7 +207,7 @@ def get_gym(user: User = Depends(current_user), db: Session = Depends(get_db)):
 
 ALLOWED_SETTING_KEYS = {"activate_on_partial", "reminders_enabled", "reminder_days_before",
                         "reminder_days_after", "birthday_wishes", "templates", "working_hours",
-                        "checkin_method"}
+                        "checkin_method", "weekly_off"}
 
 
 @router.put("/gym", response_model=GymSettingsOut)

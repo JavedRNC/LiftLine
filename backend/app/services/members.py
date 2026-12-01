@@ -85,6 +85,10 @@ def update_member(db: Session, request: Request, actor: User, member_id: int,
                   data: MemberUpdate) -> Member:
     member = get_scoped_or_404(db, Member, member_id, actor)
     changes = data.model_dump(exclude_unset=True)
+    if changes.get("photo_url"):
+        from ..routers.ops import is_trusted_media_url
+        if not is_trusted_media_url(changes["photo_url"], actor.gym_id):
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "photo_url must be an uploaded LiftLine image")
     before = {k: getattr(member, k) for k in changes}
     for k, v in changes.items():
         setattr(member, k, v)

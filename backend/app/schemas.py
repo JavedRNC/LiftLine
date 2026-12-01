@@ -157,6 +157,7 @@ class MemberUpdate(BaseModel):
     gender: Literal["male", "female", "other"] | None = None
     emergency_contact: str | None = None
     health_notes: str | None = None
+    photo_url: str | None = Field(default=None, max_length=500)  # must be our Cloudinary folder
 
 
 class MemberOut(ORM):

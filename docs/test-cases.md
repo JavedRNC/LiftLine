@@ -48,6 +48,19 @@ Phase 2: part payments, discounts, freeze/cancel, refunds, invoices, Razorpay, p
 - `test_link_tokens_and_login_tokens_do_not_mix`
 - `test_settings_validation_and_permissions`
 
+## Classes Programs
+
+Phase 3: classes & bookings, trainer assignments, workout/diet plans, measurements.
+
+- `test_capacity_waitlist_and_promotion`
+- `test_booking_rules`
+- `test_weekly_repeat_and_validation`
+- `test_trainer_marks_attendance_for_own_class_only`
+- `test_classes_need_pro_plan`
+- `test_trainer_programs_only_for_assigned_members`
+- `test_reassigning_trainer_ends_old_assignment`
+- `test_measurements_and_bmi`
+
 ## Flows
 
 End-to-end workflow: join -> pay -> check in -> dashboard, plus the business rules.
@@ -84,6 +97,17 @@ Excel import + reminders + the daily job.
 - `test_daily_job_needs_token_and_expires_memberships`
 - `test_reminders_disabled_setting`
 - `test_trainer_cannot_see_reminders`
+
+## Ops
+
+Phase 4/5: leads, staff attendance & payroll, audit, reports, media signing.
+
+- `test_lead_lifecycle_and_conversion`
+- `test_payroll_math`
+- `test_staff_self_attendance_and_payroll_flow`
+- `test_audit_view_owner_only_and_filters`
+- `test_excel_reports`
+- `test_media_signing_and_photo_url_validation`
 
 ## Tenancy
 

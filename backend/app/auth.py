@@ -177,3 +177,19 @@ def require_role(*roles: str):
         return user
 
     return dep
+
+
+def require_module(module: str):
+    """Gate a feature behind the gym's SaaS plan modules (e.g. 'classes' is Pro-only)."""
+
+    def dep(user: User = Depends(current_user), db: Session = Depends(get_db)) -> User:
+        if user.gym_id is None:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "Not allowed")
+        gym = db.get(Gym, user.gym_id)
+        modules = set(gym.saas_plan.modules or []) if gym.saas_plan else set()
+        if module not in modules:
+            raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED,
+                                f"'{module}' is not included in this gym's plan")
+        return user
+
+    return dep

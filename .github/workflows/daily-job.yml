@@ -1,0 +1,29 @@
+name: daily-job
+
+# Runs the LiftLine daily job (expire memberships, freezes, reminders) at 06:00 IST.
+# Needs repo secrets LIFTLINE_API_URL (e.g. https://liftline-api.onrender.com) and
+# LIFTLINE_CRON_TOKEN (same value as the API's CRON_TOKEN).
+on:
+  schedule:
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Skip if not configured
+        id: cfg
+        env:
+          URL: ${{ secrets.LIFTLINE_API_URL }}
+        run: |
+          if [ -z "$URL" ]; then echo "ready=no" >> "$GITHUB_OUTPUT"; else echo "ready=yes" >> "$GITHUB_OUTPUT"; fi
+      - name: Wake the API (free tier spins down)
+        if: steps.cfg.outputs.ready == 'yes'
+        run: curl -fsS --retry 5 --retry-delay 20 --max-time 90 "${{ secrets.LIFTLINE_API_URL }}/" > /dev/null
+      - name: Run daily job
+        if: steps.cfg.outputs.ready == 'yes'
+        run: |
+          curl -fsS --retry 3 --retry-delay 15 --max-time 300 -X POST \
+            -H "X-Cron-Token: ${{ secrets.LIFTLINE_CRON_TOKEN }}" \
+            "${{ secrets.LIFTLINE_API_URL }}/api/jobs/daily"
