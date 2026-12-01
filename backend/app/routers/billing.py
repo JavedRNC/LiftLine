@@ -281,3 +281,29 @@ def mark_sent(notification_id: int, user: User = Depends(require("reminders:send
     return ReminderOut(id=n.id, member_id=n.member_id, member_name=m.name if m else None,
                        phone=m.phone if m else None, kind=n.kind, channel=n.channel,
                        status=n.status, day=n.day, message=n.message)
+
+
+# ---------------------------------------------------------------- member self-service links
+@router.post("/me/memberships/{ms_id}/pay-link", response_model=PayLinkOut)
+def my_pay_link(ms_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Lets the member app open the hosted payment page (no native Razorpay SDK needed)."""
+    me = _own_member(db, user)
+    ms = get_scoped_or_404(db, Membership, ms_id, user)
+    if me is None or ms.member_id != me.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Membership not found")
+    if ms.balance_paise <= 0:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Nothing due on this membership")
+    tok, exp = paylinks.make_token("pay", user.gym_id, membership_id=ms.id, days=1)
+    return PayLinkOut(url=paylinks.url_for(tok), expires_at=exp)
+
+
+@router.post("/me/renew-link", response_model=PayLinkOut)
+def my_renew_link(plan_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    me = _own_member(db, user)
+    if me is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No member profile for this login")
+    plan = get_scoped_or_404(db, MembershipPlan, plan_id, user)
+    if not plan.active:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Plan is not on sale")
+    tok, exp = paylinks.make_token("renew", user.gym_id, member_id=me.id, plan_id=plan.id, days=1)
+    return PayLinkOut(url=paylinks.url_for(tok), expires_at=exp)

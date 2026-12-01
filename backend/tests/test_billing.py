@@ -293,3 +293,16 @@ def test_settings_validation_and_permissions(client, owner, desk):
     assert client.put("/api/gym", headers=desk, json={"name": "X"}).status_code == 403
     g = client.get("/api/gym", headers=desk).json()
     assert g["code"] == "demo" and g["razorpay_key_id"] is None
+
+
+def test_member_self_service_links(client, desk):
+    a = new_member(client, desk, phone="9666000111")
+    ms = sell(client, desk, a["member"]["id"])
+    h = first_login(client, "9666000111", a["temp_password"])
+    link = client.post(f"/api/me/memberships/{ms['id']}/pay-link", headers=h)
+    assert link.status_code == 200 and "/pay/" in link.json()["url"]
+    renew = client.post(f"/api/me/renew-link?plan_id={plan_id(client, h, 'Quarterly')}", headers=h)
+    assert renew.status_code == 200
+    b = new_member(client, desk, phone="9666000222")
+    hb = first_login(client, "9666000222", b["temp_password"])
+    assert client.post(f"/api/me/memberships/{ms['id']}/pay-link", headers=hb).status_code == 404
