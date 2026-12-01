@@ -1,0 +1,224 @@
+"use client";
+import { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, useCallback, useEffect, useRef, useState } from "react";
+
+export function cx(...c: (string | false | null | undefined)[]) {
+  return c.filter(Boolean).join(" ");
+}
+
+export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <h1 className="text-2xl font-extrabold">{title}</h1>
+      <div className="flex flex-wrap gap-2">{children}</div>
+    </div>
+  );
+}
+
+export function Card({ children, className, title }: { children: ReactNode; className?: string; title?: string }) {
+  return (
+    <section className={cx("mb-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5", className)}>
+      {title ? <h2 className="mb-3 text-lg font-bold">{title}</h2> : null}
+      {children}
+    </section>
+  );
+}
+
+type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  kind?: "primary" | "secondary" | "danger" | "ok";
+  onClick?: () => unknown;
+  small?: boolean;
+};
+
+export function Button({ kind = "primary", small, className, onClick, children, disabled, type = "button", ...rest }: BtnProps) {
+  const [busy, setBusy] = useState(false);
+  const styles = {
+    primary: "bg-brand text-white hover:bg-brand-dark",
+    secondary: "bg-white text-gray-800 ring-1 ring-gray-300 hover:bg-gray-50",
+    danger: "bg-red-600 text-white hover:bg-red-700",
+    ok: "bg-green-600 text-white hover:bg-green-700",
+  }[kind];
+  return (
+    <button
+      type={type}
+      disabled={disabled || busy}
+      onClick={
+        onClick
+          ? async () => {
+              setBusy(true);
+              try {
+                await onClick();
+              } finally {
+                setBusy(false);
+              }
+            }
+          : undefined
+      }
+      className={cx(
+        "rounded-lg font-semibold transition disabled:opacity-50",
+        small ? "px-3 py-1.5 text-sm" : "px-4 py-2",
+        styles,
+        className,
+      )}
+      {...rest}>
+      {busy ? "…" : children}
+    </button>
+  );
+}
+
+export function Input({ label, className, ...props }: InputHTMLAttributes<HTMLInputElement> & { label?: string }) {
+  return (
+    <label className={cx("block text-sm", className)}>
+      {label ? <span className="mb-1 block font-semibold text-gray-600">{label}</span> : null}
+      <input
+        className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+        {...props}
+      />
+    </label>
+  );
+}
+
+export function Select({ label, children, className, ...props }: SelectHTMLAttributes<HTMLSelectElement> & { label?: string }) {
+  return (
+    <label className={cx("block text-sm", className)}>
+      {label ? <span className="mb-1 block font-semibold text-gray-600">{label}</span> : null}
+      <select className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base" {...props}>
+        {children}
+      </select>
+    </label>
+  );
+}
+
+const BADGE: Record<string, string> = {
+  active: "bg-green-100 text-green-800",
+  paid: "bg-green-100 text-green-800",
+  booked: "bg-green-100 text-green-800",
+  attended: "bg-green-100 text-green-800",
+  sent: "bg-green-100 text-green-800",
+  converted: "bg-green-100 text-green-800",
+  present: "bg-green-100 text-green-800",
+  pending_payment: "bg-amber-100 text-amber-800",
+  queued: "bg-amber-100 text-amber-800",
+  waitlist: "bg-amber-100 text-amber-800",
+  trial: "bg-amber-100 text-amber-800",
+  draft: "bg-amber-100 text-amber-800",
+  half: "bg-amber-100 text-amber-800",
+  frozen: "bg-blue-100 text-blue-800",
+  new: "bg-blue-100 text-blue-800",
+  leave: "bg-blue-100 text-blue-800",
+  expired: "bg-red-100 text-red-800",
+  failed: "bg-red-100 text-red-800",
+  lost: "bg-red-100 text-red-800",
+  absent: "bg-red-100 text-red-800",
+  no_show: "bg-red-100 text-red-800",
+};
+
+export function Badge({ status, label }: { status: string; label?: string }) {
+  return (
+    <span className={cx("inline-block rounded-md px-2 py-0.5 text-xs font-bold", BADGE[status] ?? "bg-gray-100 text-gray-700")}>
+      {label ?? status.replace("_", " ")}
+    </span>
+  );
+}
+
+export function Stat({ label, value, tone }: { label: string; value: ReactNode; tone?: "warn" }) {
+  return (
+    <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5">
+      <div className={cx("text-2xl font-extrabold", tone === "warn" && "text-amber-600")}>{value}</div>
+      <div className="text-sm text-gray-500">{label}</div>
+    </div>
+  );
+}
+
+export function Table({ head, children, empty }: { head: string[]; children: ReactNode; empty?: boolean }) {
+  return (
+    <div className="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
+      <table className="w-full text-left text-sm">
+        <thead className="bg-gray-50 text-gray-500">
+          <tr>
+            {head.map((h) => (
+              <th key={h} className="px-4 py-3 font-semibold">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-100">{children}</tbody>
+      </table>
+      {empty ? <p className="p-6 text-center text-gray-500">Nothing here yet</p> : null}
+    </div>
+  );
+}
+
+export function Td({ children, className }: { children: ReactNode; className?: string }) {
+  return <td className={cx("px-4 py-3", className)}>{children}</td>;
+}
+
+export function Alert({ error, ok }: { error?: string | null; ok?: string | null }) {
+  if (error) return <p className="my-3 rounded-lg bg-red-50 px-3 py-2 font-semibold text-red-700">{error}</p>;
+  if (ok) return <p className="my-3 rounded-lg bg-green-50 px-3 py-2 font-semibold text-green-700">{ok}</p>;
+  return null;
+}
+
+export function Loading() {
+  return <p className="py-10 text-center text-gray-400">Loading…</p>;
+}
+
+export function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6" onClick={(e) => e.stopPropagation()}>
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-lg font-bold">{title}</h2>
+          <button onClick={onClose} className="text-2xl leading-none text-gray-400" aria-label="Close">
+            ×
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** Fetch on mount and whenever `deps` change. Returns {data, error, reload}. */
+export function useLoad<T>(fn: () => Promise<T>, deps: unknown[] = []) {
+  const [data, setData] = useState<T | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const fnRef = useRef(fn);
+  useEffect(() => {
+    fnRef.current = fn;
+  });
+  const key = JSON.stringify(deps);
+  const reload = useCallback(async () => {
+    try {
+      const d = await fnRef.current();
+      setData(d);
+      setError(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong");
+    }
+  }, []);
+  useEffect(() => {
+    reload();
+  }, [key, reload]);
+  return { data, error, reload };
+}
+
+/** Run an action and capture a success / error message. */
+export function useAction() {
+  const [error, setError] = useState<string | null>(null);
+  const [ok, setOk] = useState<string | null>(null);
+  const run = useCallback(async (fn: () => Promise<unknown>, success = "Saved") => {
+    setError(null);
+    setOk(null);
+    try {
+      await fn();
+      setOk(success);
+      return true;
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed");
+      return false;
+    }
+  }, []);
+  return { error, ok, run, setError };
+}

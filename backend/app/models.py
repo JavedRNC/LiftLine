@@ -70,6 +70,10 @@ class Gym(TimestampMixin, Base):
 
     saas_plan: Mapped[SaaSPlan | None] = relationship()
 
+    @property
+    def saas_plan_code(self) -> str | None:
+        return self.saas_plan.code if self.saas_plan else None
+
 
 class User(TimestampMixin, Base):
     """A login identity. gym_id is NULL only for super_admin."""

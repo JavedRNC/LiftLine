@@ -74,6 +74,7 @@ class GymOut(ORM):
     currency: str
     suspended: bool
     saas_plan_id: int | None
+    saas_plan_code: str | None = None
 
 
 class GymCreated(BaseModel):

@@ -24,7 +24,7 @@
 | Staff attendance, salary, payroll | 4 | ✅ |
 | Audit view, Excel reports | 4 | ✅ |
 | Cloudinary signed uploads, Render blueprint, cron workflow, load test | 5 | ✅ |
-| Mobile app (members + staff) | 2–5 | 🚧 |
-| Web admin portal | 2–5 | 🚧 |
-| Hindi UI | — | ⏳ (app) |
+| Mobile app (members + staff + trainers, English/Hindi) | 2–5 | ✅ |
+| Web admin portal (owners + platform admin) | 2–5 | ✅ |
+| Hindi UI | — | ✅ mobile app (portal English) |
 | Biometric device integration | — | ⏳ needs device vendor SDK |

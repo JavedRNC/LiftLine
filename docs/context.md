@@ -8,7 +8,7 @@ API reference: [api.md](api.md). Deploying: [deploy.md](deploy.md).
   Razorpay), pay/renew links, GST invoices, Excel import, reminders + daily job, classes, programs,
   leads, staff attendance & payroll, audit, Excel reports, media signing. Tests green on SQLite and
   Postgres 16 (run `pytest`).
-- **Apps:** mobile app (`mobile/`) and web portal (`portal/`) — see their READMEs.
+- **Apps:** mobile app (`mobile/`, Expo SDK 58) and web portal (`portal/`, Next.js static export) done; typecheck + lint + build clean, browser smoke tests pass (`tools/e2e/`). Not yet tried on a physical phone.
 - **Not deployed yet.** Nothing has gone to Render/Neon; `main` has never been deployed.
 
 ## Decisions

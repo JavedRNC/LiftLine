@@ -47,6 +47,7 @@ Phase 2: part payments, discounts, freeze/cancel, refunds, invoices, Razorpay, p
 - `test_renew_link_creates_membership_on_first_use`
 - `test_link_tokens_and_login_tokens_do_not_mix`
 - `test_settings_validation_and_permissions`
+- `test_member_self_service_links`
 
 ## Classes Programs
 
