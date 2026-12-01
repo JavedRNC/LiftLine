@@ -8,6 +8,7 @@ from ..schemas import CheckInIn
 from ..tenancy import get_scoped_or_404
 from .common import gym_of, gym_today
 from .members import current_membership
+from .memberships import is_frozen_on
 
 
 def check_in(db: Session, request: Request, actor: User, data: CheckInIn) -> CheckIn:
@@ -15,8 +16,11 @@ def check_in(db: Session, request: Request, actor: User, data: CheckInIn) -> Che
     if not member.active:
         raise HTTPException(status.HTTP_409_CONFLICT, "Member is inactive")
     today = gym_today(gym_of(db, actor))
-    if current_membership(db, member, today) is None:
+    cur = current_membership(db, member, today)
+    if cur is None:
         raise HTTPException(status.HTTP_409_CONFLICT, "No active membership for today")
+    if cur.status == "frozen" or is_frozen_on(cur, today):
+        raise HTTPException(status.HTTP_409_CONFLICT, "Membership is frozen today")
     already = db.scalar(select(CheckIn.id).where(CheckIn.gym_id == actor.gym_id,
                                                  CheckIn.member_id == member.id,
                                                  CheckIn.day == today))

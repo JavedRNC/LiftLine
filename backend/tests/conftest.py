@@ -32,6 +32,8 @@ def client(tmp_path, monkeypatch):
         "SEED_DEMO": "true",
         "DEMO_PASSWORD": DEMO_PW,
         "CORS_ORIGINS": "http://localhost:3000",
+        "CRON_TOKEN": "cron-test-token",
+        "PUBLIC_BASE_URL": "https://api.liftline.test",
     }
     for k, v in env.items():
         monkeypatch.setenv(k, v)
@@ -101,3 +103,17 @@ def activate(client, headers, member_id, plan="Monthly") -> dict:
                             "amount_paise": ms["amount_due_paise"]})
     assert pay.status_code == 201, pay.text
     return {"membership": ms, "payment": pay.json()}
+
+
+def gym_today():
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    return datetime.now(ZoneInfo("Asia/Kolkata")).date()
+
+
+def first_login(client, login_id, temp, new="ChangedPass123", gym_code="demo") -> dict:
+    h = auth(client, login_id, temp, gym_code=gym_code)
+    r = client.post("/api/auth/password", headers=h,
+                    json={"current_password": temp, "new_password": new})
+    assert r.status_code == 200, r.text
+    return {"Authorization": f"Bearer {r.json()['access_token']}"}

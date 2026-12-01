@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from ..models import CheckIn, Member, Membership, MembershipStatus, Payment, PaymentStatus, User
 from ..schemas import DashboardOut
+from .reminders import count_pending
 from .common import gym_of, gym_today, month_start, next_day, utc_bounds
 
 
@@ -36,6 +37,17 @@ def build(db: Session, user: User) -> DashboardOut:
     expiring = db.scalar(select(func.count()).select_from(Membership)
                          .where(*covering, Membership.end_date <= today + timedelta(days=7))) or 0
 
+    owing = (Membership.gym_id == g,
+             Membership.status.in_((MembershipStatus.PENDING, MembershipStatus.ACTIVE,
+                                    MembershipStatus.FROZEN)),
+             Membership.amount_due_paise > Membership.paid_paise)
+    dues = db.scalar(select(func.coalesce(
+        func.sum(Membership.amount_due_paise - Membership.paid_paise), 0)).where(*owing)) or 0
+    owing_members = db.scalar(select(func.count(func.distinct(Membership.member_id)))
+                              .where(*owing)) or 0
+
     return DashboardOut(active_members=active_members, todays_checkins=todays_checkins,
                         revenue_today_paise=revenue(t0, t1), revenue_month_paise=revenue(m0, t1),
-                        new_members_month=new_members, expiring_7_days=expiring)
+                        new_members_month=new_members, expiring_7_days=expiring,
+                        dues_paise=int(dues), members_with_dues=owing_members,
+                        pending_reminders=count_pending(db, g, today))

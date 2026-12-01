@@ -26,6 +26,28 @@ Access matrix: each role can call exactly the endpoints it should.
 - `test_suspended_gym_blocks_login_and_tokens`
 - `test_prod_refuses_unsafe_secret`
 
+## Billing
+
+Phase 2: part payments, discounts, freeze/cancel, refunds, invoices, Razorpay, pay links.
+
+- `test_part_payment_activates_and_tracks_dues`
+- `test_activate_only_when_fully_paid_setting`
+- `test_discount_needs_permission_and_full_discount_is_complimentary`
+- `test_freeze_blocks_checkin_extends_end_and_unfreeze_returns_days`
+- `test_front_desk_cannot_freeze_or_cancel`
+- `test_refund_owner_only_and_reduces_paid`
+- `test_gst_math_and_amount_in_words`
+- `test_invoice_staff_and_own_member_only`
+- `test_member_pays_online_from_app`
+- `test_member_cannot_pay_for_someone_else`
+- `test_webhook_signature_and_idempotency`
+- `test_webhook_amount_mismatch_not_settled`
+- `test_online_payment_without_keys_is_400`
+- `test_pay_link_page_and_payment`
+- `test_renew_link_creates_membership_on_first_use`
+- `test_link_tokens_and_login_tokens_do_not_mix`
+- `test_settings_validation_and_permissions`
+
 ## Flows
 
 End-to-end workflow: join -> pay -> check in -> dashboard, plus the business rules.
@@ -34,7 +56,7 @@ End-to-end workflow: join -> pay -> check in -> dashboard, plus the business rul
 - `test_renewal_starts_after_current_and_skips_joining_fee`
 - `test_overlapping_and_double_pending_rejected`
 - `test_checkin_requires_paid_membership`
-- `test_payment_amount_must_match_and_cannot_pay_twice`
+- `test_overpayment_rejected_and_fully_paid_cannot_pay_again`
 - `test_duplicate_phone_rejected`
 - `test_soft_delete_keeps_history_and_disables_login`
 - `test_member_search_and_pagination`
@@ -47,6 +69,21 @@ End-to-end workflow: join -> pay -> check in -> dashboard, plus the business rul
 Request gate: excess concurrent requests get a fast 503 instead of deadlocking the pool.
 
 - `test_gate_sheds_load_and_recovers`
+
+## Import Reminders
+
+Excel import + reminders + the daily job.
+
+- `test_template_download`
+- `test_dry_run_reports_every_error`
+- `test_import_creates_members_memberships_and_logins`
+- `test_import_permissions_and_bad_files`
+- `test_expiring_member_gets_one_reminder_with_renew_link`
+- `test_renewed_member_is_not_reminded`
+- `test_custom_template_and_birthday`
+- `test_daily_job_needs_token_and_expires_memberships`
+- `test_reminders_disabled_setting`
+- `test_trainer_cannot_see_reminders`
 
 ## Tenancy
 

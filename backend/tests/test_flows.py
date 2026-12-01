@@ -61,18 +61,18 @@ def test_checkin_requires_paid_membership(client, desk):
     assert client.post("/api/checkins", headers=desk, json={"member_id": mid}).status_code == 409
 
 
-def test_payment_amount_must_match_and_cannot_pay_twice(client, desk):
+def test_overpayment_rejected_and_fully_paid_cannot_pay_again(client, desk):
     mid = new_member(client, desk)["member"]["id"]
     ms = client.post("/api/memberships", headers=desk,
                      json={"member_id": mid, "plan_id": plan_id(client, desk)}).json()
-    bad = client.post("/api/payments", headers=desk,
-                      json={"membership_id": ms["id"], "method": "upi", "amount_paise": 1})
-    assert bad.status_code == 400
+    over = client.post("/api/payments", headers=desk, json={
+        "membership_id": ms["id"], "method": "upi", "amount_paise": ms["amount_due_paise"] + 1})
+    assert over.status_code == 400
     ok = client.post("/api/payments", headers=desk, json={
         "membership_id": ms["id"], "method": "upi", "amount_paise": ms["amount_due_paise"]})
     assert ok.status_code == 201
     again = client.post("/api/payments", headers=desk, json={
-        "membership_id": ms["id"], "method": "upi", "amount_paise": ms["amount_due_paise"]})
+        "membership_id": ms["id"], "method": "upi", "amount_paise": 100})
     assert again.status_code == 409
 
 

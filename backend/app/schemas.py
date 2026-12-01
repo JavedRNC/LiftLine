@@ -116,6 +116,7 @@ class PlanIn(BaseModel):
     duration_days: int = Field(ge=1, le=3660)
     price_paise: int = Field(ge=0)
     joining_fee_paise: int = Field(default=0, ge=0)
+    max_freeze_days: int = Field(default=0, ge=0, le=365)
     description: str | None = None
     active: bool = True
 
@@ -126,6 +127,7 @@ class PlanOut(ORM):
     duration_days: int
     price_paise: int
     joining_fee_paise: int
+    max_freeze_days: int
     description: str | None
     active: bool
 
@@ -187,6 +189,8 @@ class MembershipSell(BaseModel):
     member_id: int
     plan_id: int
     start_date: date | None = None  # defaults to today, or the day after the current one ends
+    discount_paise: int = Field(default=0, ge=0)  # needs memberships:manage when > 0
+    note: str | None = Field(default=None, max_length=300)
 
 
 class MembershipOut(ORM):
@@ -197,13 +201,20 @@ class MembershipOut(ORM):
     end_date: date
     status: str
     amount_due_paise: int
+    discount_paise: int
+    paid_paise: int
+    balance_paise: int
     freeze_days_used: int
+    frozen_from: date | None
+    frozen_until: date | None
+    note: str | None
 
 
 class PaymentIn(BaseModel):
     membership_id: int
     method: Literal["cash", "upi", "card"]
-    amount_paise: int = Field(gt=0)
+    amount_paise: int = Field(gt=0)  # may be less than the balance (part payment)
+    note: str | None = Field(default=None, max_length=200)
 
 
 class PaymentOut(ORM):
@@ -215,7 +226,9 @@ class PaymentOut(ORM):
     status: str
     invoice_no: str | None
     paid_at: datetime | None
+    refunded_at: datetime | None
     taken_by: int | None
+    note: str | None
 
 
 # ---------------------------------------------------------------- check-ins
@@ -241,6 +254,115 @@ class DashboardOut(BaseModel):
     revenue_month_paise: int
     new_members_month: int
     expiring_7_days: int
+    dues_paise: int = 0
+    members_with_dues: int = 0
+    pending_reminders: int = 0
+
+
+# ---------------------------------------------------------------- phase 2
+class FreezeIn(BaseModel):
+    days: int = Field(ge=1, le=365)
+    from_date: date | None = None  # default: today
+
+
+class CancelIn(BaseModel):
+    reason: str = Field(min_length=2, max_length=300)
+
+
+class RefundIn(BaseModel):
+    reason: str = Field(min_length=2, max_length=200)
+
+
+class DueOut(BaseModel):
+    membership: MembershipOut
+    member_name: str
+    member_phone: str
+    plan_name: str
+
+
+class RazorpayOrderOut(BaseModel):
+    order_id: str
+    amount_paise: int
+    currency: str
+    key_id: str
+    payment_id: int
+    name: str
+    description: str
+    prefill_name: str
+    prefill_contact: str
+
+
+class RazorpayVerifyIn(BaseModel):
+    razorpay_order_id: str = Field(max_length=64)
+    razorpay_payment_id: str = Field(max_length=64)
+    razorpay_signature: str = Field(max_length=256)
+
+
+class PayLinkOut(BaseModel):
+    url: str
+    expires_at: datetime
+
+
+class ImportResult(BaseModel):
+    ok: bool
+    rows: int
+    created: int = 0
+    errors: list[dict] = []
+
+
+class GymSettingsOut(BaseModel):
+    code: str
+    name: str
+    phone: str | None
+    address: str | None
+    logo_url: str | None
+    timezone: str
+    currency: str
+    gstin: str | None
+    gst_rate_bp: int
+    branding: dict
+    settings: dict
+    razorpay_key_id: str | None
+    razorpay_configured: bool
+    razorpay_webhook_configured: bool
+    saas_plan: str | None
+    modules: list[str]
+
+
+class GymSettingsIn(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+    phone: str | None = None
+    address: str | None = None
+    logo_url: str | None = Field(default=None, max_length=500)
+    timezone: str | None = None
+    gstin: str | None = Field(default=None, pattern=r"^[0-9A-Z]{15}$")
+    gst_rate_bp: int | None = Field(default=None, ge=0, le=2800)
+    branding: dict | None = None
+    settings: dict | None = None
+    razorpay_key_id: str | None = Field(default=None, max_length=64)
+    razorpay_key_secret: str | None = Field(default=None, max_length=128)  # write-only
+    razorpay_webhook_secret: str | None = Field(default=None, max_length=128)  # write-only
+
+
+class ReminderOut(BaseModel):
+    id: int
+    member_id: int | None
+    member_name: str | None
+    phone: str | None
+    kind: str
+    channel: str
+    status: str
+    day: date
+    message: str
+    whatsapp_url: str | None = None
+
+
+class JobResult(BaseModel):
+    gyms: int
+    expired: int
+    reminders_queued: int
+    reminders_sent: int
+    reminders_failed: int
 
 
 MemberDetail.model_rebuild()

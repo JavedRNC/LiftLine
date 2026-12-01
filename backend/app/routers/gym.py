@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..audit import audit
-from ..auth import current_user, require
+from ..auth import current_user, effective_permissions, require
 from ..db import get_db
 from ..models import CheckIn, Member, Membership, MembershipPlan, Payment, User
 from ..schemas import (
@@ -136,7 +136,10 @@ def delete_member(member_id: int, request: Request,
 def sell_membership(body: MembershipSell, request: Request,
                     user: User = Depends(require("memberships:sell")),
                     db: Session = Depends(get_db)):
-    return ms_svc.sell(db, request, user, body)
+    if body.discount_paise and "memberships:manage" not in effective_permissions(user):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Not allowed to give discounts")
+    return ms_svc.sell(db, request, user, body.member_id, body.plan_id, body.start_date,
+                       body.discount_paise, body.note)
 
 
 @router.get("/members/{member_id}/memberships", response_model=list[MembershipOut])

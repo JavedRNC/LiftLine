@@ -22,36 +22,33 @@ STAFF_ROLES = ("owner", "manager", "trainer", "front_desk")
 
 ALL_GYM_PERMISSIONS = frozenset(
     {
-        "members:view",
-        "members:edit",
-        "members:delete",
+        "members:view", "members:edit", "members:delete", "members:import",
         "plans:manage",
-        "memberships:sell",
-        "payments:take",
-        "payments:view",
-        "checkins:mark",
-        "checkins:view",
-        "dashboard:view",
-        "staff:manage",
-        "audit:view",
+        "memberships:sell", "memberships:manage",  # manage = freeze / cancel / discount
+        "payments:take", "payments:view", "payments:refund",
+        "checkins:mark", "checkins:view",
+        "dashboard:view", "reports:export",
+        "reminders:send",
+        "classes:manage", "classes:attend", "classes:book",
+        "programs:manage",
+        "leads:manage",
+        "staff:manage", "staff:attendance", "payroll:manage",
+        "settings:manage", "audit:view",
     }
 )
 
 ROLE_PERMISSIONS: dict[str, frozenset[str]] = {
     "super_admin": frozenset({"platform:manage"}),
     "owner": ALL_GYM_PERMISSIONS,
-    "manager": frozenset(
-        {
-            "members:view", "members:edit", "members:delete", "plans:manage",
-            "memberships:sell", "payments:take", "payments:view",
-            "checkins:mark", "checkins:view", "dashboard:view",
-        }
-    ),
+    "manager": ALL_GYM_PERMISSIONS - {"staff:manage", "payroll:manage", "settings:manage",
+                                      "audit:view", "payments:refund"},
     "front_desk": frozenset(
         {"members:view", "members:edit", "memberships:sell", "payments:take",
-         "checkins:mark", "checkins:view"}
+         "checkins:mark", "checkins:view", "reminders:send", "classes:book", "leads:manage"}
     ),
-    "trainer": frozenset({"members:view", "checkins:view"}),
+    "trainer": frozenset(
+        {"members:view", "checkins:view", "classes:attend", "programs:manage"}
+    ),
     "member": frozenset(),
 }
 

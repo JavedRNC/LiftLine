@@ -75,7 +75,7 @@ def current_membership(db: Session, member: Member, today) -> Membership | None:
     return db.scalar(
         select(Membership)
         .where(Membership.member_id == member.id,
-               Membership.status == MembershipStatus.ACTIVE,
+               Membership.status.in_((MembershipStatus.ACTIVE, MembershipStatus.FROZEN)),
                Membership.start_date <= today, Membership.end_date >= today)
         .order_by(Membership.end_date.desc())
     )

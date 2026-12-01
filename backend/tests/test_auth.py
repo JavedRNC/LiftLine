@@ -112,4 +112,10 @@ def test_prod_refuses_unsafe_secret():
         Settings(env="prod", database_url="postgresql://x/y").validate_runtime()
     with pytest.raises(RuntimeError):
         Settings(env="prod", secret_key="s" * 40, database_url="sqlite:///x").validate_runtime()
-    Settings(env="prod", secret_key="s" * 40, database_url="postgresql://x/y").validate_runtime()
+    ok = dict(env="prod", secret_key="s" * 40, database_url="postgresql://x/y",
+              encryption_key="k", public_base_url="https://api.example.in")
+    Settings(**ok).validate_runtime()
+    with pytest.raises(RuntimeError):
+        Settings(**{**ok, "encryption_key": None}).validate_runtime()
+    with pytest.raises(RuntimeError):
+        Settings(**{**ok, "public_base_url": "http://api.example.in"}).validate_runtime()

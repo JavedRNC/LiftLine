@@ -9,7 +9,7 @@ from . import db as dbmod
 from .config import Settings, get_settings
 from .gate import RequestGate
 from .migrate import migrate
-from .routers import admin, auth, gym
+from .routers import admin, auth, billing, gym, public
 from .seed import seed_platform
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -35,6 +35,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(RequestGate, max_active=s.gate_max_active,
                        wait_seconds=s.gate_wait_seconds, max_waiting=s.gate_max_waiting)
     app.add_middleware(CORSMiddleware, allow_origins=s.cors_list, allow_credentials=False,
+                       expose_headers=["Content-Disposition", "X-Imported-Count"],
                        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
                        allow_headers=["Authorization", "Content-Type"])
 
@@ -42,6 +43,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def health():
         return {"status": "ok"}
 
-    for r in (auth.router, admin.router, gym.router):
+    for r in (auth.router, admin.router, gym.router, billing.router, public.api):
         app.include_router(r, prefix="/api")
+    app.include_router(public.pages)
     return app

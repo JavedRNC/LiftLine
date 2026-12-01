@@ -38,9 +38,26 @@ class Settings(BaseSettings):
     seed_demo: bool = False
     demo_password: str | None = None
 
-    # Integrations (Phase 2+)
+    # Public URL of this API (used in payment links sent to members)
+    public_base_url: str = "http://localhost:8000"
+    # Fernet key for encrypting per-gym secrets at rest (Razorpay secrets).
+    # Generate: python -c "from cryptography.fernet import Fernet;print(Fernet.generate_key().decode())"
+    encryption_key: str | None = None
+    # Shared secret for the scheduled daily job (GitHub Actions cron -> POST /api/jobs/daily)
+    cron_token: str | None = None
+
+    # Razorpay fallback for single-gym installs (gyms normally store their own keys)
     razorpay_key_id: str | None = None
     razorpay_key_secret: str | None = None
+    razorpay_webhook_secret: str | None = None
+
+    # WhatsApp Business (Meta Cloud API). If unset, reminders fall back to one-tap wa.me links.
+    whatsapp_token: str | None = None
+    whatsapp_phone_number_id: str | None = None
+    whatsapp_template: str = "membership_reminder"
+    whatsapp_template_lang: str = "en"
+
+    # Cloudinary: cloudinary://<api_key>:<api_secret>@<cloud_name>
     cloudinary_url: str | None = None
 
     @property
@@ -61,6 +78,10 @@ class Settings(BaseSettings):
             raise RuntimeError("SQLite is not allowed in prod; set DATABASE_URL to Postgres")
         if "*" in self.cors_list:
             raise RuntimeError("Wildcard CORS is not allowed in prod")
+        if not self.encryption_key:
+            raise RuntimeError("ENCRYPTION_KEY must be set in prod")
+        if not self.public_base_url.startswith("https://"):
+            raise RuntimeError("PUBLIC_BASE_URL must be https in prod")
 
 
 @lru_cache
