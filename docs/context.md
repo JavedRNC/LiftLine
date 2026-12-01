@@ -1,4 +1,4 @@
-# Context — Gym Management App
+# Context — LiftLine (gym management app)
 
 Multi-tenant SaaS gym platform. Full blueprint: [architecture.md](architecture.md).
 

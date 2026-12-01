@@ -1,6 +1,6 @@
-# Gym Management App
+# LiftLine
 
-Multi-tenant gym-management platform: FastAPI + Postgres backend, React Native (Expo) app,
+LiftLine is a multi-tenant gym-management platform: FastAPI + Postgres backend, React Native (Expo) app,
 Next.js web admin.
 
 - `backend/`: API (Phase 1 done). See [docs/context.md](docs/context.md) to run it.

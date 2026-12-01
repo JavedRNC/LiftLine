@@ -27,7 +27,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             seed_platform(session, s)
         yield
 
-    app = FastAPI(title="Gym Management API", version="0.1.0", lifespan=lifespan,
+    app = FastAPI(title="LiftLine API", version="0.1.0", lifespan=lifespan,
                   docs_url=None if s.is_prod else "/docs",
                   redoc_url=None, openapi_url=None if s.is_prod else "/openapi.json")
 
