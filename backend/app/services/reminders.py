@@ -16,7 +16,7 @@ from ..config import get_settings
 from ..models import (
     Gym, Member, Membership, MembershipPlan, MembershipStatus as S, Notification,
 )
-from . import paylinks
+from . import paylinks, razorpay
 from .common import gym_today
 
 log = logging.getLogger("liftline.reminders")
@@ -32,6 +32,16 @@ TEMPLATES = {
             "Pay here: {link}",
     "birthday": "Happy birthday {name}! 🎉 Wishing you a strong year ahead — team {gym}",
 }
+# Used when the gym has no online payments: no payment link, renew/pay at the desk.
+TEMPLATES_OFFLINE = {
+    "expiry_soon": "Hi {name}, your {plan} membership at {gym} ends on {end}. "
+                   "Please renew at the front desk to keep training without a break.",
+    "expired": "Hi {name}, your {plan} membership at {gym} ended on {end}. "
+               "We miss you! Renew at the front desk anytime.",
+    "dues": "Hi {name}, a balance of {amount} is pending on your {plan} membership at {gym}. "
+            "Please clear it at the front desk.",
+    "birthday": TEMPLATES["birthday"],
+}
 
 
 def whatsapp_number(phone: str) -> str:
@@ -43,9 +53,14 @@ def wa_link(phone: str, message: str) -> str:
     return f"https://wa.me/{whatsapp_number(phone)}?text={quote(message)}"
 
 
-def _template(gym: Gym, kind: str) -> str:
+def _template(gym: Gym, kind: str, online: bool) -> str:
     custom = (gym.settings or {}).get("templates", {}).get(kind)
-    return custom or TEMPLATES[kind]
+    return custom or (TEMPLATES if online else TEMPLATES_OFFLINE)[kind]
+
+
+def _desk(gym: Gym) -> str:
+    """What {link} becomes in a custom template when there is no online payment."""
+    return f"call {gym.phone}" if gym.phone else "the front desk"
 
 
 def _fmt(tpl: str, **kw) -> str:
@@ -98,6 +113,7 @@ def build(db: Session, gym: Gym, today: date) -> list[Notification]:
     before = cfg.get("reminder_days_before", DEFAULT_DAYS_BEFORE)
     after = cfg.get("reminder_days_after", DEFAULT_DAYS_AFTER)
     channel = "whatsapp" if _wa_configured() else "whatsapp_link"
+    online = razorpay.online_enabled(gym)
     out: list[Notification] = []
 
     def add(member: Member, kind: str, text: str):
@@ -120,13 +136,13 @@ def build(db: Session, gym: Gym, today: date) -> list[Notification]:
         if _has_later_membership(db, ms):
             continue  # already renewed
         kind = "expiry_soon" if ms.end_date >= today else "expired"
-        renew_plan = plan if plan.active else None
-        link = ""
-        if renew_plan:
+        link = _desk(gym)
+        if online and plan.active:
             tok, _ = paylinks.make_token("renew", gym.id, member_id=member.id, plan_id=plan.id)
             link = paylinks.url_for(tok)
-        text = _fmt(_template(gym, kind), _kind=kind, name=member.name.split()[0], plan=plan.name,
-                    gym=gym.name, end=ms.end_date.strftime("%d %b"), link=link or gym.phone or "")
+        text = _fmt(_template(gym, kind, online and plan.active), _kind=kind,
+                    name=member.name.split()[0], plan=plan.name, gym=gym.name,
+                    end=ms.end_date.strftime("%d %b"), link=link)
         add(member, kind, text)
 
     # dues: weekly nudge (every 7 days after the sale) while a balance remains
@@ -141,10 +157,13 @@ def build(db: Session, gym: Gym, today: date) -> list[Notification]:
         age = (today - created).days
         if age <= 0 or age % 7:
             continue
-        tok, _ = paylinks.make_token("pay", gym.id, membership_id=ms.id)
-        text = _fmt(_template(gym, "dues"), _kind="dues", name=member.name.split()[0],
+        link = _desk(gym)
+        if online:
+            tok, _ = paylinks.make_token("pay", gym.id, membership_id=ms.id)
+            link = paylinks.url_for(tok)
+        text = _fmt(_template(gym, "dues", online), _kind="dues", name=member.name.split()[0],
                     plan=plan.name, gym=gym.name, amount=paylinks.rupees(ms.balance_paise),
-                    link=paylinks.url_for(tok))
+                    link=link)
         add(member, "dues", text)
 
     # birthdays
@@ -153,7 +172,7 @@ def build(db: Session, gym: Gym, today: date) -> list[Notification]:
                 Member.gym_id == gym.id, Member.active.is_(True), Member.dob.is_not(None),
                 extract("month", Member.dob) == today.month,
                 extract("day", Member.dob) == today.day)):
-            add(member, "birthday", _fmt(_template(gym, "birthday"), _kind="birthday",
+            add(member, "birthday", _fmt(_template(gym, "birthday", online), _kind="birthday",
                                          name=member.name.split()[0], gym=gym.name))
     db.flush()
     return out

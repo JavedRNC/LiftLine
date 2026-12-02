@@ -230,6 +230,7 @@ function Sell({ memberId, plans, canDiscount, run }: { memberId: number; plans: 
 }
 
 function TakePayment({ ms, planName, run }: { ms: Membership; planName: string; run: Run }) {
+  const { gym } = useAuth();
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState("cash");
   const [link, setLink] = useState<string | null>(null);
@@ -254,7 +255,7 @@ function TakePayment({ ms, planName, run }: { ms: Membership; planName: string; 
           }}>
           Record payment
         </Button>
-        <Button
+        {gym?.online_payments ? <Button
           kind="secondary"
           onClick={() =>
             run(async () => {
@@ -264,7 +265,7 @@ function TakePayment({ ms, planName, run }: { ms: Membership; planName: string; 
             }, "Payment link copied")
           }>
           Online payment link
-        </Button>
+        </Button> : null}
       </div>
       {link ? <p className="mt-2 break-all text-xs text-gray-500">{link}</p> : null}
     </Card>

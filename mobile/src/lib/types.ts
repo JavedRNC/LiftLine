@@ -26,6 +26,7 @@ export interface Gym {
   logo_url: string | null;
   timezone: string;
   modules: string[];
+  online_payments: boolean;
 }
 
 export interface Plan {

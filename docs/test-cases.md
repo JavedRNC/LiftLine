@@ -47,7 +47,7 @@ Phase 2: part payments, discounts, freeze/cancel, refunds, invoices, Razorpay, p
 - `test_renew_link_creates_membership_on_first_use`
 - `test_link_tokens_and_login_tokens_do_not_mix`
 - `test_settings_validation_and_permissions`
-- `test_member_self_service_links`
+- `test_member_self_service_links_offline_then_online`
 
 ## Classes Programs
 
@@ -92,6 +92,7 @@ Excel import + reminders + the daily job.
 - `test_dry_run_reports_every_error`
 - `test_import_creates_members_memberships_and_logins`
 - `test_import_permissions_and_bad_files`
+- `test_without_online_payments_reminders_say_pay_at_desk`
 - `test_expiring_member_gets_one_reminder_with_renew_link`
 - `test_renewed_member_is_not_reminded`
 - `test_custom_template_and_birthday`

@@ -327,6 +327,7 @@ class GymSettingsOut(BaseModel):
     razorpay_key_id: str | None
     razorpay_configured: bool
     razorpay_webhook_configured: bool
+    online_payments: bool  # apps show "pay online" only when this is true
     saas_plan: str | None
     modules: list[str]
 

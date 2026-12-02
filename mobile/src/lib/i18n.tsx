@@ -84,6 +84,8 @@ const en = {
   tempPassword: 'Temporary password (share once)',
   retry: 'Retry',
   done: 'Done',
+  payAtDesk: 'Please pay at the front desk',
+  renewAtDesk: 'Renew at the front desk',
 };
 
 type Key = keyof typeof en;
@@ -168,6 +170,8 @@ const hi: Partial<Record<Key, string>> = {
   tempPassword: 'अस्थायी पासवर्ड (एक बार दिखेगा)',
   retry: 'फिर से कोशिश करें',
   done: 'हो गया',
+  payAtDesk: 'कृपया फ्रंट डेस्क पर भुगतान करें',
+  renewAtDesk: 'फ्रंट डेस्क पर रिन्यू करें',
 };
 
 type Lang = 'en' | 'hi';

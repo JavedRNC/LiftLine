@@ -14,7 +14,7 @@ type Method = 'cash' | 'upi' | 'card';
 export default function MemberScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useI18n();
-  const { can } = useAuth();
+  const { can, gym } = useAuth();
   const router = useRouter();
   const [planId, setPlanId] = useState<string>('');
   const [amount, setAmount] = useState('');
@@ -97,7 +97,7 @@ export default function MemberScreen() {
               return run(() => api.post('/payments', { membership_id: owing.id, method, amount_paise: p }), 'Payment saved');
             }}
           />
-          <Button
+          {gym?.online_payments ? <Button
             kind="secondary"
             title="Share payment link"
             onPress={() =>
@@ -106,7 +106,7 @@ export default function MemberScreen() {
                 await Share.share({ message: `Pay your ${planName(owing.membership_plan_id)} membership: ${link.url}` });
               }, '')
             }
-          />
+          /> : null}
         </Card>
       ) : null}
 

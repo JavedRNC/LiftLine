@@ -57,6 +57,7 @@ with sync_playwright() as p:
     m.get_by_text("Save", exact=True).last.click()
     m.get_by_text("Hi, Kiran").wait_for()
     m.get_by_text("days left").first.wait_for()
+    assert m.get_by_text("Pay now").count() == 0  # no online payments configured
     m.screenshot(path=os.environ.get("E2E_OUT", "/tmp") + "/m_member_home.png", full_page=True)
     m.get_by_text("Classes").last.click()
     m.get_by_text("Nothing here yet").first.wait_for()

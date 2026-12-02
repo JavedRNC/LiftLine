@@ -25,13 +25,13 @@ Branches: `dev` → `test` (QA) → `main` (prod). Prod is deployed only from a 
 Repo → Settings → Secrets → Actions: add `LIFTLINE_API_URL` and `LIFTLINE_CRON_TOKEN`
 (copy `CRON_TOKEN` from Render). `.github/workflows/daily-job.yml` runs at 06:00 IST.
 
-## 4. Razorpay (per gym)
+## 4. Razorpay (per gym) — later, optional
 Each gym owner creates a Razorpay account, then in LiftLine settings saves Key ID, Key Secret and
 a Webhook Secret. In Razorpay → Webhooks add
 `https://<api>/api/webhooks/razorpay/<gym_code>` with events `payment.captured`, `payment.failed`,
 `order.paid`, using the same webhook secret.
 
-## 5. WhatsApp (optional)
+## 5. WhatsApp Business API — later, optional
 Without it, reminders are one-tap wa.me links. For automatic sending: Meta Business → WhatsApp
 Cloud API → create an approved template named `membership_reminder` with one body variable
 `{{1}}`; set `WHATSAPP_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID`.

@@ -151,7 +151,13 @@ function SettingsForm({ gym, onSaved }: { gym: GymSettings; onSaved: () => Promi
         </Button>
       </Card>
 
-      <Card title="Online payments (Razorpay)">
+      <details className="mb-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5" open={gym.razorpay_configured}>
+        <summary className="cursor-pointer text-lg font-bold">
+          Online payments (Razorpay) — optional{gym.razorpay_configured ? "" : ", not set up"}
+        </summary>
+        <p className="mb-3 mt-2 text-sm text-gray-600">
+          Without it, members pay at the desk (cash / UPI / card) and reminders ask them to renew at the desk.
+        </p>
         <p className="mb-3 text-sm text-gray-600">
           Status: <b>{gym.razorpay_configured ? "connected" : "not set up"}</b>
           {gym.razorpay_webhook_configured ? " · webhook secret saved" : ""}. Money goes straight to your own Razorpay account.
@@ -181,7 +187,7 @@ function SettingsForm({ gym, onSaved }: { gym: GymSettings; onSaved: () => Promi
           }}>
           Save Razorpay keys
         </Button>
-      </Card>
+      </details>
     </>
   );
 }

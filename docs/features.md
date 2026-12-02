@@ -12,12 +12,12 @@
 | Audit log + request gate | 1 | ✅ |
 | Part payments, dues list, discounts, complimentary | 2 | ✅ |
 | Freeze / unfreeze (per-plan limit), cancel, refunds | 2 | ✅ |
-| Razorpay (per-gym encrypted keys, verify, webhook) | 2 | ✅ |
-| Pay / renew links + payment page (no login) | 2 | ✅ |
+| Razorpay (per-gym encrypted keys, verify, webhook) | 2 | ✅ built, ⏸ not enabled yet |
+| Pay / renew links + payment page (no login) | 2 | ✅ built, ⏸ needs Razorpay |
 | GST tax invoice / receipt | 2 | ✅ |
 | Excel import (dry run, credentials sheet) | 2 | ✅ |
 | Gym settings | 2 | ✅ |
-| Daily job: expiry, freezes, reminders (wa.me or WhatsApp Cloud API), birthdays | 2 | ✅ |
+| Daily job: expiry, freezes, reminders via one-tap wa.me links, birthdays | 2 | ✅ (auto-send via WhatsApp Business API ⏸ later) |
 | Classes, bookings, waitlist, trainer attendance | 3 | ✅ |
 | Trainer assignment, workout & diet plans, body measurements / BMI | 3 | ✅ |
 | Leads + follow-ups + convert | 4 | ✅ |

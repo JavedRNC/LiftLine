@@ -18,6 +18,7 @@ from ..schemas import (
     PayLinkOut, PaymentOut, RazorpayOrderOut, RazorpayVerifyIn, RefundIn, ReminderOut,
 )
 from ..services import importer, invoices, paylinks
+from ..services.razorpay import online_enabled as rzp_online
 from ..services import memberships as ms_svc
 from ..services import payments as pay_svc
 from ..services import reminders as rem_svc
@@ -191,6 +192,7 @@ def _settings_out(gym: Gym) -> GymSettingsOut:
         razorpay_key_id=gym.razorpay_key_id,
         razorpay_configured=bool(gym.razorpay_key_id and gym.razorpay_key_secret_enc),
         razorpay_webhook_configured=bool(gym.razorpay_webhook_secret_enc),
+        online_payments=rzp_online(gym),
         saas_plan=plan.code if plan else None, modules=list(plan.modules) if plan else [])
 
 
@@ -293,6 +295,8 @@ def my_pay_link(ms_id: int, user: User = Depends(current_user), db: Session = De
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Membership not found")
     if ms.balance_paise <= 0:
         raise HTTPException(status.HTTP_409_CONFLICT, "Nothing due on this membership")
+    if not rzp_online(gym_of(db, user)):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Online payment is not available — please pay at the desk")
     tok, exp = paylinks.make_token("pay", user.gym_id, membership_id=ms.id, days=1)
     return PayLinkOut(url=paylinks.url_for(tok), expires_at=exp)
 
@@ -305,5 +309,7 @@ def my_renew_link(plan_id: int, user: User = Depends(current_user), db: Session 
     plan = get_scoped_or_404(db, MembershipPlan, plan_id, user)
     if not plan.active:
         raise HTTPException(status.HTTP_409_CONFLICT, "Plan is not on sale")
+    if not rzp_online(gym_of(db, user)):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Online payment is not available — please renew at the desk")
     tok, exp = paylinks.make_token("renew", user.gym_id, member_id=me.id, plan_id=plan.id, days=1)
     return PayLinkOut(url=paylinks.url_for(tok), expires_at=exp)

@@ -94,7 +94,22 @@ def test_import_permissions_and_bad_files(client, owner, desk):
 
 
 # ---------------------------------------------------------------- reminders
+def test_without_online_payments_reminders_say_pay_at_desk(client, desk):
+    mid = new_member(client, desk, phone="9811100099", name="Dev Sen")["member"]["id"]
+    ms = client.post("/api/memberships", headers=desk, json={
+        "member_id": mid, "plan_id": plan_id(client, desk, "Day Pass"),
+        "start_date": str(gym_today() + timedelta(days=3))}).json()
+    client.post("/api/payments", headers=desk, json={
+        "membership_id": ms["id"], "method": "cash", "amount_paise": ms["amount_due_paise"]})
+    client.post("/api/reminders/run", headers=desk)
+    p = [x for x in client.get("/api/reminders/pending", headers=desk).json() if x["member_id"] == mid][0]
+    assert "front desk" in p["message"] and "/pay/" not in p["message"]
+    assert p["whatsapp_url"].startswith("https://wa.me/919811100099")
+
+
 def test_expiring_member_gets_one_reminder_with_renew_link(client, desk, owner):
+    client.put("/api/gym", headers=owner, json={"razorpay_key_id": "rzp_test_x",
+                                                "razorpay_key_secret": "secret_x"})
     mid = new_member(client, desk, phone="9811100000", name="Kiran Rao")["member"]["id"]
     # a Day Pass starting in 3 days ends in 3 days
     ms = client.post("/api/memberships", headers=desk, json={

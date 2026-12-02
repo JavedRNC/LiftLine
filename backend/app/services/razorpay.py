@@ -34,6 +34,15 @@ def keys_for(gym: Gym) -> RazorpayKeys:
     raise HTTPException(status.HTTP_400_BAD_REQUEST, "Online payments are not set up for this gym")
 
 
+def online_enabled(gym: Gym) -> bool:
+    """True when this gym can take online payments (its own keys, or the env fallback)."""
+    try:
+        keys_for(gym)
+        return True
+    except HTTPException:
+        return False
+
+
 def create_order(keys: RazorpayKeys, amount_paise: int, receipt: str, notes: dict) -> dict:
     """Network call. Callers MUST release their DB connection before calling this."""
     try:

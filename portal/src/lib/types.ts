@@ -230,6 +230,7 @@ export interface GymSettings {
   razorpay_key_id: string | null;
   razorpay_configured: boolean;
   razorpay_webhook_configured: boolean;
+  online_payments: boolean;
   saas_plan: string | null;
   modules: string[];
 }

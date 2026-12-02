@@ -295,10 +295,16 @@ def test_settings_validation_and_permissions(client, owner, desk):
     assert g["code"] == "demo" and g["razorpay_key_id"] is None
 
 
-def test_member_self_service_links(client, desk):
+def test_member_self_service_links_offline_then_online(client, desk, owner, monkeypatch):
     a = new_member(client, desk, phone="9666000111")
     ms = sell(client, desk, a["member"]["id"])
     h = first_login(client, "9666000111", a["temp_password"])
+    # no Razorpay yet: apps are told, and member links are refused with a clear message
+    assert client.get("/api/gym", headers=h).json()["online_payments"] is False
+    r = client.post(f"/api/me/memberships/{ms['id']}/pay-link", headers=h)
+    assert r.status_code == 400 and "desk" in r.json()["detail"]
+    client.put("/api/gym", headers=owner, json={"razorpay_key_id": KEY_ID, "razorpay_key_secret": KEY_SECRET})
+    assert client.get("/api/gym", headers=h).json()["online_payments"] is True
     link = client.post(f"/api/me/memberships/{ms['id']}/pay-link", headers=h)
     assert link.status_code == 200 and "/pay/" in link.json()["url"]
     renew = client.post(f"/api/me/renew-link?plan_id={plan_id(client, h, 'Quarterly')}", headers=h)

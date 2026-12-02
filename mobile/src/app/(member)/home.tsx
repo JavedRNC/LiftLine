@@ -40,6 +40,7 @@ export default function MemberHome() {
   const owing = history.find((m) => m.balance_paise > 0 && ['pending_payment', 'active', 'frozen'].includes(m.status));
   const planName = (id: number) => plans.find((p) => p.id === id)?.name ?? 'Plan';
   const left = cur ? daysLeft(cur.end_date) : 0;
+  const online = !!gym?.online_payments;
 
   return (
     <Screen onRefresh={reload}>
@@ -69,7 +70,11 @@ export default function MemberHome() {
         <Card style={{ borderLeftWidth: 4, borderLeftColor: C.warn }}>
           <Muted>{t('balanceDue')}</Muted>
           <Text style={{ fontSize: 24, fontWeight: '800', color: C.text }}>{rupees(owing.balance_paise)}</Text>
-          <Button title={t('payNow')} onPress={() => openPay(`/me/memberships/${owing.id}/pay-link`)} />
+          {online ? (
+            <Button title={t('payNow')} onPress={() => openPay(`/me/memberships/${owing.id}/pay-link`)} />
+          ) : (
+            <Muted>{t('payAtDesk')}</Muted>
+          )}
         </Card>
       ) : null}
 
@@ -82,7 +87,7 @@ export default function MemberHome() {
 
       {!owing && (!cur || left <= 10) ? (
         <>
-          <H2>{t('renew')}</H2>
+          <H2>{online ? t('renew') : t('renewAtDesk')}</H2>
           {plans.map((p) => (
             <Card key={p.id}>
               <Row style={{ justifyContent: 'space-between' }}>
@@ -92,7 +97,9 @@ export default function MemberHome() {
                     {p.duration_days} days · {rupees(p.price_paise)}
                   </Muted>
                 </View>
-                <Button small title={t('payNow')} onPress={() => openPay(`/me/renew-link?plan_id=${p.id}`)} />
+                {online ? (
+                  <Button small title={t('payNow')} onPress={() => openPay(`/me/renew-link?plan_id=${p.id}`)} />
+                ) : null}
               </Row>
             </Card>
           ))}

@@ -11,6 +11,13 @@ API reference: [api.md](api.md). Deploying: [deploy.md](deploy.md).
 - **Apps:** mobile app (`mobile/`, Expo SDK 58) and web portal (`portal/`, Next.js static export) done; typecheck + lint + build clean, browser smoke tests pass (`tools/e2e/`). Not yet tried on a physical phone.
 - **Not deployed yet.** Nothing has gone to Render/Neon; `main` has never been deployed.
 
+## Deferred for now (owner's decision, 2 Dec 2026)
+- **Razorpay and WhatsApp Business API are not being set up yet.** The code stays, but nothing
+  depends on it: with no Razorpay keys, `GET /gym` returns `online_payments: false`, the apps hide
+  every "pay online" / payment-link button, member self-service links return 400 "pay at the desk",
+  and reminders use desk wording with no payment link. Without WhatsApp API creds, reminders are
+  one-tap `wa.me` links that staff send. Turning either on later needs only keys, no code change.
+
 ## Decisions
 - **Login = gym code + login ID + password.** `login_id` is unique per gym, so the same phone can
   be a member at two gyms. Super admin logs in without a gym code.
