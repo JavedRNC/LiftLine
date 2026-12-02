@@ -27,6 +27,23 @@ API reference: [api.md](api.md). Deploying: [deploy.md](deploy.md).
 - Desk: "Show UPI QR" in the app and portal for the member to scan; record it as a UPI payment.
 - Offline reminders mention the UPI ID when one is set.
 
+## ID card, streaks, referrals, PT (2 Dec 2026)
+- **ID card:** every member gets a per-gym number (`DEMO-00012`). The app card's QR is
+  `liftline:m:<gym>:<id>:<YYYYMMDD>:<hmac>` and works only on that gym-local day (screenshots go
+  stale). Printed cards carry `liftline:c:<gym>:<card_code>` (random, 16 chars); "Reissue" makes a
+  new code and the old card stops working. `POST /checkins {qr}` accepts both. Portal `/cards/`
+  prints A4 sheets of CR80 cards (or single cards for a PVC printer).
+- **Streaks & badges:** computed from check-ins, nothing stored. Weekly off days don't break a
+  streak; not having visited yet today doesn't either.
+- **Referrals:** 6-char code per member. Reward (`referral_reward_days`, default 7, 0 = off) is
+  given once per referred member, only when their FIRST membership is FULLY paid, and only if the
+  referrer is still a member. Days extend the referrer's latest live plan, else wait as credit
+  for their next plan.
+- **PT packages:** catalog (sessions, validity, price) under Plans; sold with an optional trainer;
+  paid like memberships (part payments OK, overpay flagged, refunds); sessions ticked off by the
+  member's own trainer or the desk, within validity, once paid, with a 30-minute double-tap guard;
+  same-day undo by that trainer, any time by a manager; expired by the daily job.
+
 ## Code/security review fixes (2 Dec 2026)
 Excel exports never write formulas · staff can't create accounts more powerful than themselves ·
 import and webhook run in the threadpool · removed members can rejoin with the same phone (old

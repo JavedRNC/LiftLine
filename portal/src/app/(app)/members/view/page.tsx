@@ -7,7 +7,8 @@ import { Alert, Badge, Button, Card, Input, Loading, PageTitle, Select, Table, T
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { daysLeft, niceDate, rupees, toPaise } from "@/lib/format";
-import type { MemberDetail, Membership, PayLink, Payment, Plan, Staff } from "@/lib/types";
+import type { Card as CardData, MemberDetail, Membership, PayLink, Payment, Plan, PTPackage, PTSub, Referral, Staff, Stats } from "@/lib/types";
+import { IdCard } from "@/components/id-card";
 
 export default function MemberViewPage() {
   return (
@@ -30,7 +31,13 @@ function MemberView() {
       can("payments:view") ? api.get<Payment[]>(`/payments?member_id=${id}`) : Promise.resolve<Payment[]>([]),
       can("staff:manage") ? api.get<Staff[]>("/staff") : Promise.resolve<Staff[]>([]),
     ]);
-    return { m, history, plans, payments, trainers: staff.filter((s) => s.role === "trainer" && s.active) };
+    const [stats, referral, ptSubs, ptPkgs] = await Promise.all([
+      api.get<Stats>(`/members/${id}/stats`),
+      api.get<Referral>(`/members/${id}/referral`),
+      api.get<PTSub[]>(`/pt/subscriptions?member_id=${id}`),
+      api.get<PTPackage[]>("/pt/packages"),
+    ]);
+    return { m, history, plans, payments, stats, referral, ptSubs, ptPkgs, trainers: staff.filter((s) => s.role === "trainer" && s.active) };
   }, [id]);
 
   const run = async (fn: () => Promise<unknown>, msg: string) => {
@@ -39,7 +46,7 @@ function MemberView() {
 
   if (!id) return <Alert error="No member selected" />;
   if (!data) return error ? <Alert error={error} /> : <Loading />;
-  const { m, history, plans, payments, trainers } = data;
+  const { m, history, plans, payments, stats, referral, ptSubs, ptPkgs, trainers } = data;
   const cur = m.current_membership;
   const owing = history.find((h) => h.balance_paise > 0 && ["pending_payment", "active", "frozen"].includes(h.status));
   const planName = (pid: number) => plans.find((p) => p.id === pid)?.name ?? "Plan";
@@ -65,6 +72,12 @@ function MemberView() {
         ) : null}
       </PageTitle>
       <Alert error={act.error} ok={act.ok} />
+      <p className="-mt-4 mb-4 text-sm text-gray-600">
+        Member no. <b>{m.member_no ?? "-"}</b> · {stats.total_visits} visits · {stats.visits_this_month} this month ·
+        🔥 {stats.current_streak}-day streak (best {stats.longest_streak})
+        {referral.code ? <> · referral code <b className="font-mono">{referral.code}</b> ({referral.joined} joined, {referral.days_earned} days earned)</> : null}
+        {referral.referred_by ? <> · referred by <a className="text-brand" href={`/members/view/?id=${referral.referred_by.id}`}>{referral.referred_by.name}</a></> : null}
+      </p>
       <div className="grid gap-4 md:grid-cols-2">
         <Profile m={m} onSaved={reload} canEdit={can("members:edit")} />
         <div>
@@ -97,6 +110,9 @@ function MemberView() {
           ) : null}
         </div>
       </div>
+
+      <PTSection memberId={m.id} subs={ptSubs} pkgs={ptPkgs} trainers={trainers} run={run} />
+      {can("members:edit") ? <CardSection memberId={m.id} run={run} /> : null}
 
       <h2 className="mb-2 mt-6 text-lg font-bold">Membership history</h2>
       <Table head={["Plan", "Period", "Status", "Due", "Paid", "Balance", "Note"]} empty={history.length === 0}>
@@ -321,6 +337,118 @@ function AssignTrainer({ memberId, trainers, run }: { memberId: number; trainers
         <Button disabled={!tid} onClick={() => run(() => api.post("/trainer-assignments", { member_id: memberId, trainer_id: Number(tid) }), "Trainer assigned")}>
           Assign
         </Button>
+      </div>
+    </Card>
+  );
+}
+
+
+function PTSection({ memberId, subs, pkgs, trainers, run }: { memberId: number; subs: PTSub[]; pkgs: PTPackage[]; trainers: Staff[]; run: Run }) {
+  const { can } = useAuth();
+  const [pkg, setPkg] = useState("");
+  const [trainer, setTrainer] = useState("");
+  const [discount, setDiscount] = useState("");
+  const [amount, setAmount] = useState("");
+  const [method, setMethod] = useState("cash");
+  if (!subs.length && !(can("memberships:sell") && pkgs.length)) return null;
+  return (
+    <Card title="Personal training" className="mt-4">
+      {subs.length ? (
+        <Table head={["Package", "Trainer", "Sessions", "Valid", "Paid / due", "Status", ""]}>
+          {subs.map((s) => (
+            <tr key={s.id}>
+              <Td className="font-semibold">{s.package_name}</Td>
+              <Td>{s.trainer_name ?? "-"}</Td>
+              <Td>
+                <b>{s.sessions_left}</b> left of {s.sessions_total}
+              </Td>
+              <Td>
+                {niceDate(s.start_date)} – {niceDate(s.end_date)}
+              </Td>
+              <Td className={s.balance_paise ? "font-bold text-amber-700" : ""}>
+                {rupees(s.paid_paise)} / {rupees(s.amount_due_paise)}
+              </Td>
+              <Td>
+                <Badge status={s.status === "active" ? "active" : s.status === "completed" ? "paid" : "expired"} label={s.status} />
+              </Td>
+              <Td className="space-x-1 whitespace-nowrap">
+                {s.status === "active" && can("memberships:sell") ? (
+                  <Button small kind="ok" onClick={() => run(() => api.post(`/pt/subscriptions/${s.id}/sessions`), "Session marked")}>
+                    Mark session
+                  </Button>
+                ) : null}
+                {s.balance_paise > 0 && s.status !== "cancelled" && can("payments:take") ? (
+                  <Button small onClick={() => {
+                    const p = amount ? toPaise(amount) : s.balance_paise;
+                    if (!p) return;
+                    setAmount("");
+                    return run(() => api.post("/payments", { pt_subscription_id: s.id, method, amount_paise: p }), "Payment recorded");
+                  }}>
+                    Take {amount ? `₹${amount}` : rupees(s.balance_paise)}
+                  </Button>
+                ) : null}
+              </Td>
+            </tr>
+          ))}
+        </Table>
+      ) : null}
+      {subs.some((s) => s.balance_paise > 0 && s.status !== "cancelled") && can("payments:take") ? (
+        <div className="mt-3 flex flex-wrap gap-3">
+          <Input className="w-36" label="PT amount (₹, empty = all)" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <Select label="Method" value={method} onChange={(e) => setMethod(e.target.value)}>
+            <option value="cash">Cash</option>
+            <option value="upi">UPI</option>
+            <option value="card">Card</option>
+          </Select>
+        </div>
+      ) : null}
+      {can("memberships:sell") && pkgs.length ? (
+        <div className="mt-4 flex flex-wrap items-end gap-3 border-t pt-4">
+          <Select label="Sell package" value={pkg} onChange={(e) => setPkg(e.target.value)}>
+            <option value="">Choose…</option>
+            {pkgs.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name} — {p.sessions} sessions / {p.validity_days} days — {rupees(p.price_paise)}
+              </option>
+            ))}
+          </Select>
+          <Select label="Trainer" value={trainer} onChange={(e) => setTrainer(e.target.value)}>
+            <option value="">Any / later</option>
+            {trainers.map((t) => (
+              <option key={t.id} value={t.id}>{t.name}</option>
+            ))}
+          </Select>
+          {can("memberships:manage") ? <Input className="w-32" label="Discount (₹)" inputMode="decimal" value={discount} onChange={(e) => setDiscount(e.target.value)} /> : null}
+          <Button disabled={!pkg} onClick={() => run(() => api.post("/pt/subscriptions", {
+            member_id: memberId, package_id: Number(pkg), trainer_id: trainer ? Number(trainer) : null,
+            discount_paise: discount ? toPaise(discount) ?? 0 : 0,
+          }), "PT package added — take the payment above")}>
+            Sell
+          </Button>
+        </div>
+      ) : null}
+    </Card>
+  );
+}
+
+function CardSection({ memberId, run }: { memberId: number; run: Run }) {
+  const [card, setCard] = useState<CardData | null>(null);
+  return (
+    <Card title="ID card">
+      <div className="flex flex-wrap items-start gap-6">
+        {card ? <IdCard card={card} /> : null}
+        <div className="space-y-2 text-sm text-gray-600">
+          <p>The member&apos;s app shows a card with a QR that changes daily. A printed card has its own QR, which works until reissued.</p>
+          <div className="flex flex-wrap gap-2">
+            <Button kind="secondary" onClick={async () => setCard((await api.post<CardData[]>("/cards", { member_ids: [memberId] }))[0])}>Preview</Button>
+            <a className="rounded-lg bg-brand px-4 py-2 font-semibold text-white" href={`/cards/?ids=${memberId}`} target="_blank" rel="noopener">Print card</a>
+            <Button kind="danger" onClick={() => {
+              if (confirm("Reissue this card? The old printed card stops working immediately.")) {
+                return run(async () => setCard(await api.post<CardData>(`/members/${memberId}/card/reissue`)), "Card reissued — print the new one");
+              }
+            }}>Reissue (lost card)</Button>
+          </div>
+        </div>
       </div>
     </Card>
   );

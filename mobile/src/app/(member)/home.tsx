@@ -1,28 +1,30 @@
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
-import QRCode from 'react-native-qrcode-svg';
 
 import { Badge, Button, C, Card, ErrorText, H1, H2, Loading, Muted, Row, Screen, useLoad } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { daysLeft, memberQr, niceDate, rupees } from '@/lib/format';
+import { daysLeft, niceDate, rupees } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
-import type { MemberDetail, Membership, PayLink, Payment, Plan } from '@/lib/types';
+import type { Card as CardData, MemberDetail, Membership, PayLink, Payment, Plan, Stats } from '@/lib/types';
+import { IdCard, StreakChip } from '@/components/engage';
 import { MemberUpiPay } from '@/components/upi';
 
 export default function MemberHome() {
-  const { gym, gymCode } = useAuth();
+  const { gym } = useAuth();
   const { t } = useI18n();
   const [err, setErr] = useState<string | null>(null);
   const [data, error, reload] = useLoad(async () => {
-    const [me, plans, history, payments] = await Promise.all([
+    const [me, plans, history, payments, card, stats] = await Promise.all([
       api.get<MemberDetail>('/members/me'),
       api.get<Plan[]>('/plans'),
       api.get<Membership[]>('/me/memberships'),
       api.get<Payment[]>('/me/payments'),
+      api.get<CardData>('/me/card'),
+      api.get<Stats>('/me/stats'),
     ]);
-    return { me, plans, history, payments };
+    return { me, plans, history, payments, card, stats };
   });
 
   const openPay = async (path: string) => {
@@ -37,7 +39,7 @@ export default function MemberHome() {
   };
 
   if (!data) return <Screen>{error ? <ErrorText error={error} /> : <Loading />}</Screen>;
-  const { me, plans, history, payments } = data;
+  const { me, plans, history, payments, card, stats } = data;
   const cur = me.current_membership;
   const owing = history.find((m) => m.balance_paise > 0 && ['pending_payment', 'active', 'frozen'].includes(m.status));
   const planName = (id: number) => plans.find((p) => p.id === id)?.name ?? 'Plan';
@@ -51,6 +53,7 @@ export default function MemberHome() {
     <Screen onRefresh={reload}>
       <Muted>{gym?.name}</Muted>
       <H1>Hi, {me.name.split(' ')[0]}</H1>
+      <StreakChip stats={stats} />
 
       <Card>
         {cur ? (
@@ -90,10 +93,10 @@ export default function MemberHome() {
       ) : null}
 
       {cur || history.length ? (
-        <Card style={{ alignItems: 'center' }}>
-          <QRCode value={memberQr(gymCode, me.id)} size={180} />
-          <Muted style={{ marginTop: 12, textAlign: 'center' }}>{t('showAtDesk')}</Muted>
-        </Card>
+        <>
+          <IdCard card={card} />
+          <Muted style={{ textAlign: 'center', marginBottom: 12 }}>{t('showAtDesk')}</Muted>
+        </>
       ) : null}
 
       {!owing && (!cur || left <= 10) ? (

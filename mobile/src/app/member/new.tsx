@@ -13,6 +13,7 @@ export default function NewMember() {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
+  const [referral, setReferral] = useState('');
   const [gender, setGender] = useState<'male' | 'female' | 'other'>('male');
   const [err, setErr] = useState<string | null>(null);
   const [created, setCreated] = useState<MemberCreated | null>(null);
@@ -27,6 +28,7 @@ export default function NewMember() {
           email: email.trim() || undefined,
           gender,
           create_login: true,
+          referral_code: referral.trim() || undefined,
         }),
       );
     } catch (e) {
@@ -54,6 +56,7 @@ export default function NewMember() {
       <Field label={t('name')} value={name} onChangeText={setName} />
       <Field label={t('phone')} value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
       <Field label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
+      <Field label={t('referralCode')} value={referral} onChangeText={setReferral} autoCapitalize="characters" />
       <Chips
         value={gender}
         onChange={setGender}

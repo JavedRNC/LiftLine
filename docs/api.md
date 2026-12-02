@@ -59,8 +59,22 @@ Public (no login): `GET /pay/{token}` (payment page), `POST /api/pay/{token}/ord
 `POST /api/pay/{token}/verify`, `POST /api/webhooks/razorpay/{gym_code}` (HMAC-signed),
 `POST /api/jobs/daily` (header `X-Cron-Token`).
 
+## ID card, stats, referrals, PT
+| GET | /me/card | the member — card data with today's QR |
+| POST | /cards `{member_ids?}` | members:edit — printable card data (empty = all active) |
+| POST | /members/{id}/card/reissue | members:edit — old printed card stops working |
+| GET | /me/stats · /members/{id}/stats | member / members:view — visits, streaks, badges |
+| GET | /me/referral · /members/{id}/referral | member / members:view |
+| GET · POST · PUT | /pt/packages · /pt/packages/{id} | read: any gym user · write: plans:manage |
+| POST | /pt/subscriptions `{member_id, package_id, trainer_id?, start_date?, discount_paise?}` | memberships:sell (+ manage for discount) |
+| GET | /pt/subscriptions `?member_id&status` · /pt/my-clients · /me/pt | members:view · trainer · member |
+| GET · POST | /pt/subscriptions/{id}/sessions | view: member/staff · mark: the sub's trainer or memberships:sell |
+| DELETE | /pt/sessions/{id} | same trainer same day, or memberships:manage |
+| POST | /pt/subscriptions/{id}/cancel `{reason}` | memberships:manage (desk: unpaid & unused only) |
+| POST | /payments `{pt_subscription_id, …}` | payments:take — pay a PT package (instead of membership_id) |
+
 ## Check-ins, dashboard, reminders
-| POST | /checkins `{member_id, method}` | checkins:mark (one per day; active, not frozen) |
+| POST | /checkins `{member_id \| qr, method}` | checkins:mark (one per day; active, not frozen; `qr` = app or printed-card QR) |
 | GET | /checkins/today | checkins:view |
 | GET | /me/checkins | the member |
 | GET | /dashboard | dashboard:view — active, check-ins, revenue, joins, expiring, dues, pending reminders |

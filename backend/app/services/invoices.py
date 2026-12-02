@@ -63,6 +63,11 @@ def render(db: Session, pay: Payment) -> str:
         else pay.paid_at
     title = "Tax Invoice" if gym.gstin else "Payment Receipt"
     desc = f"{plan.name} membership ({ms.start_date:%d %b %Y} – {ms.end_date:%d %b %Y})" if ms else "Payment"
+    if pay.pt_subscription_id:
+        from ..models import PTPackage, PTSubscription
+        sub = db.get(PTSubscription, pay.pt_subscription_id)
+        pkg = db.get(PTPackage, sub.package_id)
+        desc = f"Personal training: {pkg.name} ({sub.sessions_total} sessions, till {sub.end_date:%d %b %Y})"
 
     tax_rows = ""
     if gym.gstin:
@@ -78,6 +83,8 @@ def render(db: Session, pay: Payment) -> str:
         status_note = f'<p class="stamp">{e(pay.status.upper())}</p>'
     balance = (f"<p>Balance due on this membership: <b>{rupees(ms.balance_paise)}</b></p>"
                if ms and ms.balance_paise else "")
+    if pay.pt_subscription_id and sub.balance_paise:
+        balance = f"<p>Balance due on this package: <b>{rupees(sub.balance_paise)}</b></p>"
 
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} {e(pay.invoice_no or '')}</title>

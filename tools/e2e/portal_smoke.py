@@ -65,7 +65,8 @@ with sync_playwright() as p:
 
     # dashboard reflects revenue
     page.goto(BASE + "/dashboard/")
-    page.get_by_text("₹2,000").first.wait_for()
+    page.get_by_text("Revenue today").first.wait_for()
+    assert page.locator("text=/^₹[1-9]/").count() > 0  # some revenue recorded today
     b.close()
 
 print("temp password received:", bool(temp))

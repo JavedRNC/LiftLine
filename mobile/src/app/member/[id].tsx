@@ -7,7 +7,8 @@ import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { daysLeft, niceDate, rupees, toPaise } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
-import type { MemberDetail, Membership, PayLink, Payment, Plan } from '@/lib/types';
+import type { MemberDetail, Membership, PayLink, Payment, Plan, PTPackage, PTSub, Referral, Stats } from '@/lib/types';
+import { PTCard } from '@/components/engage';
 import { DeskUpiQr } from '@/components/upi';
 
 type Method = 'cash' | 'upi' | 'card';
@@ -21,6 +22,7 @@ export default function MemberScreen() {
   const [amount, setAmount] = useState('');
   const [method, setMethod] = useState<Method>('cash');
   const [freezeDays, setFreezeDays] = useState('');
+  const [ptPkg, setPtPkg] = useState('');
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
@@ -31,7 +33,13 @@ export default function MemberScreen() {
       api.get<Plan[]>('/plans'),
       can('payments:view') ? api.get<Payment[]>(`/payments?member_id=${id}`) : Promise.resolve([] as Payment[]),
     ]);
-    return { m, history, plans, payments };
+    const [stats, referral, ptSubs, ptPkgs] = await Promise.all([
+      api.get<Stats>(`/members/${id}/stats`),
+      api.get<Referral>(`/members/${id}/referral`),
+      api.get<PTSub[]>(`/pt/subscriptions?member_id=${id}`),
+      api.get<PTPackage[]>('/pt/packages'),
+    ]);
+    return { m, history, plans, payments, stats, referral, ptSubs, ptPkgs };
   }, [id]);
 
   const run = async (fn: () => Promise<unknown>, ok: string) => {
@@ -47,7 +55,8 @@ export default function MemberScreen() {
   };
 
   if (!data) return <Screen edges={['bottom']}>{error ? <ErrorText error={error} /> : <Loading />}</Screen>;
-  const { m, history, plans, payments } = data;
+  const { m, history, plans, payments, stats, referral, ptSubs, ptPkgs } = data;
+  const ptOwing = ptSubs.find((p) => p.balance_paise > 0 && p.status !== 'cancelled');
   const cur = m.current_membership;
   const owing = history.find((x) => x.balance_paise > 0 && ['pending_payment', 'active', 'frozen'].includes(x.status));
   const planName = (pid: number) => plans.find((p) => p.id === pid)?.name ?? 'Plan';
@@ -57,6 +66,11 @@ export default function MemberScreen() {
       <H1>{m.name}</H1>
       <Muted>
         {m.phone} {m.email ? `· ${m.email}` : ''} · joined {niceDate(m.join_date)}
+      </Muted>
+      <Muted>
+        #{m.member_no ?? '-'} · {stats.total_visits} {t('visits').toLowerCase()} · 🔥 {stats.current_streak}
+        {referral.code ? ` · ${t('referralCode').split(' (')[0]}: ${referral.code}` : ''}
+        {referral.referred_by ? ` · referred by ${referral.referred_by.name}` : ''}
       </Muted>
       {msg ? <Text style={{ color: C.ok, fontWeight: '700', marginTop: 8 }}>{msg}</Text> : null}
       <ErrorText error={err} />
@@ -135,6 +149,32 @@ export default function MemberScreen() {
       ) : null}
       {cur && cur.status === 'frozen' && can('memberships:manage') ? (
         <Button kind="secondary" title="Unfreeze" onPress={() => run(() => api.post(`/memberships/${cur.id}/unfreeze`), 'Unfrozen')} />
+      ) : null}
+
+      <H2>{t('ptSessions')}</H2>
+      {ptSubs.map((p) => (
+        <PTCard key={p.id} sub={p} onMark={can('memberships:sell')} onChanged={reload} />
+      ))}
+      {ptOwing && can('payments:take') ? (
+        <Button
+          kind="secondary"
+          title={`${t('takePayment')} (PT ${rupees(ptOwing.balance_paise)}, ${method.toUpperCase()})`}
+          onPress={() => {
+            const p = amount ? toPaise(amount) : ptOwing.balance_paise;
+            if (!p) return setErr('Enter a valid amount');
+            setAmount('');
+            return run(() => api.post('/payments', { pt_subscription_id: ptOwing.id, method, amount_paise: p }), 'Payment saved');
+          }}
+        />
+      ) : null}
+      {can('memberships:sell') && ptPkgs.length ? (
+        <Card>
+          <Muted>{t('sellPt')}</Muted>
+          <Chips value={ptPkg} onChange={setPtPkg}
+            options={ptPkgs.map((p) => ({ value: String(p.id), label: `${p.name} · ${rupees(p.price_paise)}` }))} />
+          <Button small title={t('sellPt')} disabled={!ptPkg}
+            onPress={() => run(() => api.post('/pt/subscriptions', { member_id: m.id, package_id: Number(ptPkg) }), 'PT package added')} />
+        </Card>
       ) : null}
 
       <H2>{t('history')}</H2>

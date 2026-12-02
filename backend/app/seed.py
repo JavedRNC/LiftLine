@@ -6,6 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .auth import hash_password
+from .services import identity
 from .config import Settings
 from .models import Gym, Member, MembershipPlan, SaaSPlan, User
 
@@ -81,5 +82,7 @@ def seed_demo(db: Session, s: Settings) -> None:
             db.add(u)
             db.flush()
         if role == "member" and not db.scalar(select(Member).where(Member.user_id == u.id)):
-            db.add(Member(gym_id=gym.id, name=name, phone=login_id, join_date=date.today(),
-                          user_id=u.id))
+            m = Member(gym_id=gym.id, name=name, phone=login_id, join_date=date.today(), user_id=u.id)
+            db.add(m)
+            db.flush()
+            identity.assign(db, gym, m)

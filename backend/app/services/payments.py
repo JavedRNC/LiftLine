@@ -13,7 +13,8 @@ from sqlalchemy.orm import Session
 
 from ..audit import audit
 from ..models import (
-    Gym, Member, Membership, MembershipPlan, MembershipStatus, Payment, PaymentStatus, User, utcnow,
+    Gym, Member, Membership, MembershipPlan, MembershipStatus, Payment, PaymentStatus, PTSubscription,
+    User, utcnow,
 )
 from ..schemas import PaymentIn
 from ..tenancy import get_scoped_or_404
@@ -60,6 +61,19 @@ def settle(db: Session, payment: Payment, *, razorpay_payment_id: str | None = N
         gym = db.get(Gym, payment.gym_id)
         if ms.status == MembershipStatus.PENDING and _activation_allowed(gym, ms):
             transition(ms, MembershipStatus.ACTIVE)
+        if ms.status in (MembershipStatus.ACTIVE, MembershipStatus.FROZEN) and ms.paid_paise >= ms.amount_due_paise:
+            from .referrals import maybe_reward
+            maybe_reward(db, ms)  # only once the referred member's first plan is FULLY paid
+    elif payment.pt_subscription_id:
+        sub = db.scalar(select(PTSubscription).where(PTSubscription.id == payment.pt_subscription_id)
+                        .with_for_update())
+        over = sub.paid_paise + payment.amount_paise - sub.amount_due_paise
+        if over > 0:
+            from .paylinks import rupees
+            payment.note = f"{payment.note + ' | ' if payment.note else ''}OVERPAID by {rupees(over)} — refund or adjust"[:200]
+            audit(db, None, None, "payment.overpaid", "payment", payment.id,
+                  {"pt_subscription_id": sub.id, "over_paise": over}, gym_id=payment.gym_id)
+        sub.paid_paise += payment.amount_paise
     return True
 
 
@@ -71,20 +85,26 @@ def _payable(ms: Membership) -> None:
 
 
 def take_offline_payment(db: Session, request: Request, actor: User, data: PaymentIn) -> Payment:
-    ms = get_scoped_or_404(db, Membership, data.membership_id, actor, for_update=True)
-    _payable(ms)
-    if data.amount_paise > ms.balance_paise:
+    if data.pt_subscription_id is not None:
+        target = get_scoped_or_404(db, PTSubscription, data.pt_subscription_id, actor, for_update=True)
+        if target.status == "cancelled" or target.balance_paise <= 0:
+            raise HTTPException(status.HTTP_409_CONFLICT, "Nothing due on this PT package")
+        link = {"pt_subscription_id": target.id}
+    else:
+        target = get_scoped_or_404(db, Membership, data.membership_id, actor, for_update=True)
+        _payable(target)
+        link = {"membership_id": target.id}
+    if data.amount_paise > target.balance_paise:
         raise HTTPException(status.HTTP_400_BAD_REQUEST,
-                            f"Amount is more than the balance ({ms.balance_paise} paise)")
-    pay = Payment(gym_id=actor.gym_id, member_id=ms.member_id, membership_id=ms.id,
-                  amount_paise=data.amount_paise, method=data.method, taken_by=actor.id,
-                  note=data.note)
+                            f"Amount is more than the balance ({target.balance_paise} paise)")
+    pay = Payment(gym_id=actor.gym_id, member_id=target.member_id, amount_paise=data.amount_paise,
+                  method=data.method, taken_by=actor.id, note=data.note, **link)
     db.add(pay)
     db.flush()
     settle(db, pay)
     audit(db, request, actor, "payment.take", "payment", pay.id,
-          {"membership_id": ms.id, "amount_paise": pay.amount_paise, "method": pay.method,
-           "invoice_no": pay.invoice_no, "balance_after": ms.balance_paise})
+          {**link, "amount_paise": pay.amount_paise, "method": pay.method,
+           "invoice_no": pay.invoice_no, "balance_after": target.balance_paise})
     db.commit()
     return pay
 
@@ -103,6 +123,10 @@ def refund(db: Session, request: Request, actor: User, payment_id: int, reason: 
         if ms.paid_paise == 0 and ms.amount_due_paise > 0 and ms.status in (
                 MembershipStatus.ACTIVE, MembershipStatus.FROZEN):
             transition(ms, MembershipStatus.PENDING)
+    elif pay.pt_subscription_id:
+        sub = db.scalar(select(PTSubscription).where(PTSubscription.id == pay.pt_subscription_id)
+                        .with_for_update())
+        sub.paid_paise = max(sub.paid_paise - pay.amount_paise, 0)
     audit(db, request, actor, "payment.refund", "payment", pay.id,
           {"amount_paise": pay.amount_paise, "method": pay.method, "reason": reason})
     db.commit()

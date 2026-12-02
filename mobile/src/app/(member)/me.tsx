@@ -2,19 +2,22 @@ import { useRouter } from 'expo-router';
 import { Pressable, Text } from 'react-native';
 
 import { AccountCard } from '@/components/account';
+import { ReferralCard } from '@/components/engage';
 import { Badge, C, Card, H2, Muted, Row, Screen, useLoad } from '@/components/ui';
 import { api } from '@/lib/api';
 import { niceDate, rupees } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
-import type { Payment } from '@/lib/types';
+import type { Payment, Referral } from '@/lib/types';
 
 export default function MemberProfile() {
   const { t } = useI18n();
   const router = useRouter();
   const [payments, , reload] = useLoad(() => api.get<Payment[]>('/me/payments'));
+  const [referral] = useLoad(() => api.get<Referral>('/me/referral'));
   return (
     <Screen onRefresh={reload}>
       <AccountCard />
+      {referral ? <ReferralCard r={referral} /> : null}
       <H2>{t('payments')}</H2>
       {payments?.map((p) => (
         <Pressable key={p.id} onPress={() => router.push(`/invoice/${p.id}`)}>

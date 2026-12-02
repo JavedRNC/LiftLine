@@ -7,6 +7,7 @@ from ..auth import generate_temp_password, hash_password
 from ..models import Member, Membership, MembershipStatus, User, utcnow
 from ..schemas import MemberCreate, MemberUpdate
 from ..tenancy import get_scoped_or_404, scoped
+from . import identity
 from .common import gym_of, gym_today
 
 
@@ -37,9 +38,14 @@ def create_member(db: Session, request: Request, actor: User,
     gym = gym_of(db, actor)
     fields = data.model_dump(exclude={"create_login"})
     fields["join_date"] = fields["join_date"] or gym_today(gym)
+    referral = fields.pop("referral_code", None)
     member = Member(gym_id=actor.gym_id, **fields)
     db.add(member)
     db.flush()
+    identity.assign(db, gym, member)
+    if referral:
+        from .referrals import link_referrer
+        link_referrer(db, gym, member, referral)
 
     login_id = temp = None
     if data.create_login:

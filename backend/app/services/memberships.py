@@ -65,6 +65,10 @@ def create_membership(db: Session, gym: Gym, member: Member, plan: MembershipPla
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Discount is more than the price")
     due = gross - discount_paise
 
+    if member.bonus_days:  # referral days earned while the member had no live plan
+        end = end + timedelta(days=member.bonus_days)
+        note = f"{note + ' | ' if note else ''}includes {member.bonus_days} referral bonus days"
+        member.bonus_days = 0
     ms = Membership(gym_id=gym.id, member_id=member.id, membership_plan_id=plan.id,
                     start_date=start, end_date=end,
                     status=S.ACTIVE if due == 0 else S.PENDING,  # complimentary = active now

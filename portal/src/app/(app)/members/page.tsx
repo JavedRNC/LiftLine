@@ -25,7 +25,14 @@ export default function MembersPage() {
   return (
     <>
       <PageTitle title="Members">
-        {can("members:edit") ? <Button onClick={() => setAdding(true)}>+ Add member</Button> : null}
+        {can("members:edit") ? (
+          <>
+            <Link className="rounded-lg px-4 py-2 font-semibold ring-1 ring-gray-300 hover:bg-gray-50" href="/cards/" target="_blank">
+              Print all ID cards
+            </Link>
+            <Button onClick={() => setAdding(true)}>+ Add member</Button>
+          </>
+        ) : null}
       </PageTitle>
       <form
         className="mb-4 flex flex-wrap items-end gap-3"
@@ -45,9 +52,10 @@ export default function MembersPage() {
         error ? null : <Loading />
       ) : (
         <>
-          <Table head={["Name", "Phone", "Email", "Joined", ""]} empty={data.items.length === 0}>
+          <Table head={["No.", "Name", "Phone", "Email", "Joined", ""]} empty={data.items.length === 0}>
             {data.items.map((m) => (
               <tr key={m.id} className="hover:bg-gray-50">
+                <Td className="text-gray-500">{m.member_no ?? "-"}</Td>
                 <Td>
                   <Link className="font-semibold text-brand hover:underline" href={`/members/view/?id=${m.id}`}>
                     {m.name}
@@ -98,7 +106,7 @@ export default function MembersPage() {
 }
 
 function AddMember({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: (c: MemberCreated) => void }) {
-  const [f, setF] = useState({ name: "", phone: "", email: "", gender: "male", dob: "", emergency_contact: "", create_login: true });
+  const [f, setF] = useState({ name: "", phone: "", email: "", gender: "male", dob: "", emergency_contact: "", referral_code: "", create_login: true });
   const { error, run } = useAction();
   const set = (k: string, v: string | boolean) => setF((p) => ({ ...p, [k]: v }));
   return (
@@ -108,9 +116,9 @@ function AddMember({ open, onClose, onCreated }: { open: boolean; onClose: () =>
         onSubmit={(e) => {
           e.preventDefault();
           run(async () => {
-            const body = { ...f, email: f.email || undefined, dob: f.dob || undefined, emergency_contact: f.emergency_contact || undefined };
+            const body = { ...f, email: f.email || undefined, dob: f.dob || undefined, emergency_contact: f.emergency_contact || undefined, referral_code: f.referral_code.trim() || undefined };
             onCreated(await api.post<MemberCreated>("/members", body));
-            setF({ name: "", phone: "", email: "", gender: "male", dob: "", emergency_contact: "", create_login: true });
+            setF({ name: "", phone: "", email: "", gender: "male", dob: "", emergency_contact: "", referral_code: "", create_login: true });
           });
         }}>
         <Input label="Name" value={f.name} onChange={(e) => set("name", e.target.value)} required />
@@ -125,6 +133,7 @@ function AddMember({ open, onClose, onCreated }: { open: boolean; onClose: () =>
           <Input label="Date of birth" type="date" value={f.dob} onChange={(e) => set("dob", e.target.value)} />
         </div>
         <Input label="Emergency contact" value={f.emergency_contact} onChange={(e) => set("emergency_contact", e.target.value)} />
+        <Input label="Referred by — referral code (optional)" value={f.referral_code} onChange={(e) => set("referral_code", e.target.value.toUpperCase())} />
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={f.create_login} onChange={(e) => set("create_login", e.target.checked)} /> Create app login (phone number)
         </label>

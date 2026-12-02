@@ -4,8 +4,6 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { Button, C, Card, ErrorText, H1, Muted, Screen, s } from '@/components/ui';
 import { api } from '@/lib/api';
-import { useAuth } from '@/lib/auth';
-import { parseMemberQr } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import type { Member, Page } from '@/lib/types';
 
@@ -13,7 +11,6 @@ type Result = { ok: boolean; text: string };
 
 export default function CheckInScreen() {
   const { t } = useI18n();
-  const { gymCode } = useAuth();
   const [perm, requestPerm] = useCameraPermissions();
   const [scanning, setScanning] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
@@ -22,7 +19,7 @@ export default function CheckInScreen() {
   const [err, setErr] = useState<string | null>(null);
   const busy = useRef(false);
 
-  const checkIn = async (memberId: number, method: 'qr' | 'manual', name?: string) => {
+  const checkIn = async (memberId: number, method: 'manual', name?: string) => {
     try {
       await api.post('/checkins', { member_id: memberId, method });
       setResult({ ok: true, text: `${t('checkedIn')}${name ? ': ' + name : ''}` });
@@ -35,11 +32,11 @@ export default function CheckInScreen() {
     if (busy.current) return;
     busy.current = true;
     setScanning(false);
-    const parsed = parseMemberQr(data);
-    if (!parsed || parsed.gym !== gymCode) {
-      setResult({ ok: false, text: 'Not a member QR for this gym' });
-    } else {
-      await checkIn(parsed.memberId, 'qr');
+    try {
+      await api.post('/checkins', { qr: data });
+      setResult({ ok: true, text: t('checkedIn') });
+    } catch (e) {
+      setResult({ ok: false, text: e instanceof Error ? e.message : 'Failed' });
     }
     setTimeout(() => (busy.current = false), 1500);
   };

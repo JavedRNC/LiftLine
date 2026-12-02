@@ -252,3 +252,111 @@ class MediaSignOut(BaseModel):
     signature: str
     folder: str
     public_id: str
+
+
+# ---------------------------------------------------------------- ID card, stats, referrals
+class CardOut(BaseModel):
+    gym_name: str
+    gym_code: str
+    gym_phone: str | None
+    logo_url: str | None
+    branding: dict
+    member_id: int
+    member_no: str
+    name: str
+    phone: str
+    photo_url: str | None
+    plan_name: str | None
+    status: str  # active / frozen / expired / none
+    valid_till: date | None
+    qr: str
+    qr_kind: Literal["daily", "card"]
+    qr_valid_on: date | None = None
+
+
+class Badge(BaseModel):
+    key: str
+    title: str
+    earned_on: str | None
+
+
+class StatsOut(BaseModel):
+    total_visits: int
+    visits_this_month: int
+    current_streak: int
+    longest_streak: int
+    last_visit: str | None
+    badges: list[Badge]
+    next_badge: dict | None
+
+
+class ReferredOut(BaseModel):
+    id: int
+    name: str
+    rewarded: bool
+
+
+class ReferralOut(BaseModel):
+    code: str | None
+    reward_days: int
+    joined: int
+    rewarded: int
+    days_earned: int
+    credit_days: int
+    referred: list[ReferredOut]
+    share_message: str
+    referred_by: ReferredOut | None = None
+
+
+# ---------------------------------------------------------------- personal training
+class PTPackageIn(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    sessions: int = Field(ge=1, le=200)
+    validity_days: int = Field(ge=1, le=730)
+    price_paise: int = Field(ge=0)
+    active: bool = True
+
+
+class PTPackageOut(PTPackageIn, ORM):
+    id: int
+
+
+class PTSellIn(BaseModel):
+    member_id: int
+    package_id: int
+    trainer_id: int | None = None
+    start_date: date | None = None
+    discount_paise: int = Field(default=0, ge=0)
+
+
+class PTSubOut(ORM):
+    id: int
+    member_id: int
+    member_name: str | None = None
+    package_id: int
+    package_name: str | None = None
+    trainer_id: int | None
+    trainer_name: str | None = None
+    sessions_total: int
+    sessions_used: int
+    sessions_left: int
+    start_date: date
+    end_date: date
+    amount_due_paise: int
+    discount_paise: int
+    paid_paise: int
+    balance_paise: int
+    status: str
+
+
+class PTSessionIn(BaseModel):
+    notes: str | None = Field(default=None, max_length=300)
+
+
+class PTSessionOut(ORM):
+    id: int
+    subscription_id: int
+    at: datetime
+    day: date
+    trainer_id: int | None
+    notes: str | None

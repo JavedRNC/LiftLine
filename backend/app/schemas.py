@@ -2,7 +2,7 @@
 from datetime import date, datetime
 from typing import Annotated, Generic, Literal, TypeVar
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
 T = TypeVar("T")
 
@@ -147,6 +147,7 @@ class MemberIn(BaseModel):
 
 class MemberCreate(MemberIn):
     create_login: bool = True
+    referral_code: str | None = Field(default=None, pattern=r"^[A-Za-z0-9]{4,12}$")
 
 
 class MemberUpdate(BaseModel):
@@ -163,6 +164,7 @@ class MemberUpdate(BaseModel):
 
 class MemberOut(ORM):
     id: int
+    member_no: int | None = None
     name: str
     phone: str
     email: str | None
@@ -213,10 +215,17 @@ class MembershipOut(ORM):
 
 
 class PaymentIn(BaseModel):
-    membership_id: int
+    membership_id: int | None = None
+    pt_subscription_id: int | None = None  # exactly one of the two
     method: Literal["cash", "upi", "card"]
     amount_paise: int = Field(gt=0)  # may be less than the balance (part payment)
     note: str | None = Field(default=None, max_length=200)
+
+    @model_validator(mode="after")
+    def _one_target(self):
+        if (self.membership_id is None) == (self.pt_subscription_id is None):
+            raise ValueError("Send either membership_id or pt_subscription_id")
+        return self
 
 
 class PaymentOut(ORM):
@@ -226,6 +235,7 @@ class PaymentOut(ORM):
     amount_paise: int
     method: str
     status: str
+    pt_subscription_id: int | None = None
     invoice_no: str | None
     paid_at: datetime | None
     refunded_at: datetime | None
@@ -235,8 +245,15 @@ class PaymentOut(ORM):
 
 # ---------------------------------------------------------------- check-ins
 class CheckInIn(BaseModel):
-    member_id: int
+    member_id: int | None = None  # manual / search
+    qr: str | None = Field(default=None, max_length=200)  # scanned app QR or printed card
     method: Literal["qr", "manual", "biometric"] = "manual"
+
+    @model_validator(mode="after")
+    def _one(self):
+        if (self.member_id is None) == (self.qr is None):
+            raise ValueError("Send either member_id or qr")
+        return self
 
 
 class CheckInOut(ORM):
@@ -350,6 +367,7 @@ class GymRules(BaseModel):
     weekly_off: list[Annotated[int, Field(ge=0, le=6)]] | None = Field(default=None, max_length=7)
     working_hours: str | None = Field(default=None, max_length=200)
     checkin_method: Literal["qr", "manual", "both"] | None = None
+    referral_reward_days: int | None = Field(default=None, ge=0, le=90)
 
 
 class Branding(BaseModel):

@@ -65,6 +65,26 @@ Phase 3: classes & bookings, trainer assignments, workout/diet plans, measuremen
 - `test_reassigning_trainer_ends_old_assignment`
 - `test_measurements_and_bmi`
 
+## Engage
+
+ID cards, streaks/badges, referrals, PT packages — including the ways they could be abused.
+
+- `test_card_numbers_are_per_gym_and_sequential`
+- `test_member_card_and_daily_qr_checkin`
+- `test_stale_or_forged_app_qr_is_rejected`
+- `test_printed_card_checkin_and_reissue`
+- `test_card_endpoints_permissions`
+- `test_expired_member_card_says_expired`
+- `test_streak_math_with_weekly_off`
+- `test_member_stats_endpoint`
+- `test_referral_reward_only_after_referred_pays`
+- `test_referral_credit_when_referrer_has_no_plan`
+- `test_referral_abuse_cases`
+- `test_pt_sell_pay_and_trainer_marks_sessions`
+- `test_pt_completion_undo_and_expiry`
+- `test_pt_abuse_cases`
+- `test_pt_trainer_lists_only_own`
+
 ## Flows
 
 End-to-end workflow: join -> pay -> check in -> dashboard, plus the business rules.

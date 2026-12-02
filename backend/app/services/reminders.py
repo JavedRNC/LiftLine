@@ -254,6 +254,8 @@ def deliver(db: Session, notification_ids: list[int]) -> tuple[int, int]:
 def run_for_gym(db: Session, gym: Gym, today: date | None = None) -> dict:
     today = today or gym_today(gym)
     expired = upkeep(db, gym, today)
+    from .pt import upkeep as pt_upkeep
+    pt_upkeep(db, gym, today)
     queued = build(db, gym, today)
     ids = [n.id for n in queued]
     db.commit()

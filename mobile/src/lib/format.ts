@@ -43,13 +43,3 @@ export function daysLeft(endISO: string): number {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   return Math.round((end.getTime() - today.getTime()) / 86400000);
 }
-
-/** QR payload a member shows at the desk. The desk app parses it back. */
-export function memberQr(gymCode: string, memberId: number): string {
-  return `liftline:member:${gymCode}:${memberId}`;
-}
-
-export function parseMemberQr(data: string): { gym: string; memberId: number } | null {
-  const m = /^liftline:member:([a-z0-9-]+):(\d+)$/.exec(data.trim());
-  return m ? { gym: m[1], memberId: Number(m[2]) } : null;
-}

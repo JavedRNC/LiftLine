@@ -59,6 +59,7 @@ export interface Membership {
 
 export interface Member {
   id: number;
+  member_no?: number | null;
   name: string;
   phone: string;
   email: string | null;
@@ -97,6 +98,7 @@ export interface Payment {
   invoice_no: string | null;
   paid_at: string | null;
   note?: string | null;
+  pt_subscription_id?: number | null;
 }
 
 export interface CheckIn {
@@ -311,4 +313,79 @@ export interface UpiPending {
   member_phone: string;
   plan_name: string | null;
   created_at: string;
+}
+
+export interface Card {
+  gym_name: string;
+  gym_code: string;
+  gym_phone: string | null;
+  logo_url: string | null;
+  branding: { primary_color?: string; accent_color?: string };
+  member_id: number;
+  member_no: string;
+  name: string;
+  phone: string;
+  photo_url: string | null;
+  plan_name: string | null;
+  status: string;
+  valid_till: string | null;
+  qr: string;
+  qr_kind: "daily" | "card";
+  qr_valid_on: string | null;
+}
+
+export interface Stats {
+  total_visits: number;
+  visits_this_month: number;
+  current_streak: number;
+  longest_streak: number;
+  last_visit: string | null;
+  badges: { key: string; title: string; earned_on: string | null }[];
+  next_badge: { title: string; progress: number; target: number } | null;
+}
+
+export interface Referral {
+  code: string | null;
+  reward_days: number;
+  joined: number;
+  rewarded: number;
+  days_earned: number;
+  credit_days: number;
+  referred: { id: number; name: string; rewarded: boolean }[];
+  share_message: string;
+  referred_by?: { id: number; name: string } | null;
+}
+
+export interface PTPackage {
+  id: number;
+  name: string;
+  sessions: number;
+  validity_days: number;
+  price_paise: number;
+  active: boolean;
+}
+
+export interface PTSub {
+  id: number;
+  member_id: number;
+  member_name: string | null;
+  package_name: string | null;
+  trainer_id: number | null;
+  trainer_name: string | null;
+  sessions_total: number;
+  sessions_used: number;
+  sessions_left: number;
+  start_date: string;
+  end_date: string;
+  amount_due_paise: number;
+  paid_paise: number;
+  balance_paise: number;
+  status: string;
+}
+
+export interface PTSessionRow {
+  id: number;
+  at: string;
+  day: string;
+  notes: string | null;
 }

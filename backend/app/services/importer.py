@@ -18,6 +18,7 @@ from ..audit import audit
 from ..auth import generate_temp_password, hash_password
 from ..models import Gym, Member, MembershipPlan, Payment, User
 from ..xlsx import append_row
+from . import identity
 from .memberships import create_membership
 from .payments import settle
 
@@ -169,6 +170,7 @@ def run_import(db: Session, request: Request, actor: User, gym: Gym,
                         gender=g["gender"], dob=g["dob"], join_date=g["start"])
         db.add(member)
         db.flush()
+        identity.assign(db, gym, member)
         u = User(gym_id=gym.id, login_id=g["phone"], name=g["name"], role="member",
                  password_hash=g["hash"], must_change_password=True)
         db.add(u)

@@ -9,7 +9,7 @@ from . import db as dbmod
 from .config import Settings, get_settings
 from .gate import RequestGate
 from .migrate import migrate
-from .routers import admin, auth, billing, classes, gym, ops, programs, public
+from .routers import admin, auth, billing, classes, engage, gym, ops, programs, public
 from .seed import seed_platform
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -44,7 +44,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"status": "ok"}
 
     for r in (auth.router, admin.router, gym.router, billing.router, classes.router,
-              programs.router, ops.router, public.api):
+              programs.router, ops.router, engage.router, public.api):
         app.include_router(r, prefix="/api")
     app.include_router(public.pages)
     return app

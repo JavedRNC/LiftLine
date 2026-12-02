@@ -60,6 +60,7 @@ class Gym(TimestampMixin, Base):
     branding: Mapped[dict] = mapped_column(JSON, default=dict)
     settings: Mapped[dict] = mapped_column(JSON, default=dict)  # check-in method, hours…
     invoice_seq: Mapped[int] = mapped_column(Integer, default=0)
+    member_seq: Mapped[int] = mapped_column(Integer, default=0)
     # GST: prices are GST-inclusive; rate in basis points (1800 = 18%). None = not registered.
     gstin: Mapped[str | None] = mapped_column(String(15), nullable=True)
     gst_rate_bp: Mapped[int] = mapped_column(Integer, default=1800)
@@ -99,7 +100,9 @@ class User(TimestampMixin, Base):
 # ---------------------------------------------------------------- members & memberships
 class Member(TimestampMixin, TenantMixin, Base):
     __tablename__ = "members"
-    __table_args__ = (Index("ix_member_gym_phone", "gym_id", "phone"),)
+    __table_args__ = (Index("ix_member_gym_phone", "gym_id", "phone"),
+                      UniqueConstraint("gym_id", "member_no", name="uq_member_no"),
+                      UniqueConstraint("gym_id", "referral_code", name="uq_member_referral"))
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(120))
     phone: Mapped[str] = mapped_column(String(20))
@@ -113,6 +116,13 @@ class Member(TimestampMixin, TenantMixin, Base):
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # ID card: per-gym member number + secret code printed on the physical card (reissuable)
+    member_no: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    card_code: Mapped[str | None] = mapped_column(String(24), unique=True, nullable=True)
+    # Referrals
+    referral_code: Mapped[str | None] = mapped_column(String(12), nullable=True)
+    referred_by_id: Mapped[int | None] = mapped_column(ForeignKey("members.id"), nullable=True)
+    bonus_days: Mapped[int] = mapped_column(Integer, default=0)  # earned, not yet applied
 
 
 class MembershipPlan(TimestampMixin, TenantMixin, Base):
@@ -172,6 +182,8 @@ class Payment(TimestampMixin, TenantMixin, Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     member_id: Mapped[int] = mapped_column(ForeignKey("members.id"), index=True)
     membership_id: Mapped[int | None] = mapped_column(ForeignKey("memberships.id"), nullable=True)
+    pt_subscription_id: Mapped[int | None] = mapped_column(ForeignKey("pt_subscriptions.id"),
+                                                           nullable=True)
     amount_paise: Mapped[int] = mapped_column(Integer)
     method: Mapped[str] = mapped_column(String(16))  # cash/upi/card/razorpay
     status: Mapped[str] = mapped_column(String(16), default=PaymentStatus.CREATED)
@@ -371,3 +383,63 @@ class Payroll(TimestampMixin, TenantMixin, Base):
     net_paise: Mapped[int] = mapped_column(Integer)
     status: Mapped[str] = mapped_column(String(10), default="draft")  # draft/paid
     paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+# ---------------------------------------------------------------- referrals
+class ReferralReward(TimestampMixin, TenantMixin, Base):
+    """One reward per referred member, granted when their first paid membership activates."""
+
+    __tablename__ = "referral_rewards"
+    __table_args__ = (UniqueConstraint("referred_id", name="uq_referral_referred"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    referrer_id: Mapped[int] = mapped_column(ForeignKey("members.id"), index=True)
+    referred_id: Mapped[int] = mapped_column(ForeignKey("members.id"))
+    days: Mapped[int] = mapped_column(Integer)
+    applied_to_membership_id: Mapped[int | None] = mapped_column(ForeignKey("memberships.id"),
+                                                                 nullable=True)
+    status: Mapped[str] = mapped_column(String(12))  # applied / credited (waiting for next plan)
+
+
+# ---------------------------------------------------------------- personal training
+class PTPackage(TimestampMixin, TenantMixin, Base):
+    __tablename__ = "pt_packages"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(80))
+    sessions: Mapped[int] = mapped_column(Integer)
+    validity_days: Mapped[int] = mapped_column(Integer)
+    price_paise: Mapped[int] = mapped_column(Integer)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class PTSubscription(TimestampMixin, TenantMixin, Base):
+    __tablename__ = "pt_subscriptions"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    member_id: Mapped[int] = mapped_column(ForeignKey("members.id"), index=True)
+    package_id: Mapped[int] = mapped_column(ForeignKey("pt_packages.id"))
+    trainer_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), index=True, nullable=True)
+    sessions_total: Mapped[int] = mapped_column(Integer)
+    sessions_used: Mapped[int] = mapped_column(Integer, default=0)
+    start_date: Mapped[date] = mapped_column(Date)
+    end_date: Mapped[date] = mapped_column(Date)
+    amount_due_paise: Mapped[int] = mapped_column(Integer)
+    discount_paise: Mapped[int] = mapped_column(Integer, default=0)
+    paid_paise: Mapped[int] = mapped_column(Integer, default=0)
+    status: Mapped[str] = mapped_column(String(16), default="active")  # active/completed/expired/cancelled
+
+    @property
+    def balance_paise(self) -> int:
+        return max(self.amount_due_paise - self.paid_paise, 0)
+
+    @property
+    def sessions_left(self) -> int:
+        return max(self.sessions_total - self.sessions_used, 0)
+
+
+class PTSession(TimestampMixin, TenantMixin, Base):
+    __tablename__ = "pt_sessions"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    subscription_id: Mapped[int] = mapped_column(ForeignKey("pt_subscriptions.id"), index=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    day: Mapped[date] = mapped_column(Date)
+    trainer_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    notes: Mapped[str | None] = mapped_column(String(300), nullable=True)

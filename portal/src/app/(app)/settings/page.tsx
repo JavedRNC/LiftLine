@@ -28,6 +28,7 @@ function SettingsForm({ gym, onSaved }: { gym: GymSettings; onSaved: () => Promi
     reminder_days_before?: number[];
     weekly_off?: number[];
     templates?: Record<string, string>;
+    referral_reward_days?: number;
   };
   const [basic, setBasic] = useState({
     name: gym.name,
@@ -44,6 +45,7 @@ function SettingsForm({ gym, onSaved }: { gym: GymSettings; onSaved: () => Promi
     reminder_days_before: (st.reminder_days_before ?? [7, 3, 1, 0]).join(","),
     weekly_off: st.weekly_off ?? [],
     templates: st.templates ?? {},
+    referral_reward_days: String(st.referral_reward_days ?? 7),
   });
   const [rzp, setRzp] = useState({ key_id: gym.razorpay_key_id ?? "", secret: "", webhook: "" });
   const act = useAction();
@@ -110,6 +112,12 @@ function SettingsForm({ gym, onSaved }: { gym: GymSettings; onSaved: () => Promi
             <input type="checkbox" checked={rules.birthday_wishes} onChange={(e) => setRules({ ...rules, birthday_wishes: e.target.checked })} />
             Birthday wishes
           </label>
+          <Input
+            label="Referral reward — free days for the member who referred (0 = off)"
+            inputMode="numeric"
+            value={rules.referral_reward_days}
+            onChange={(e) => setRules({ ...rules, referral_reward_days: e.target.value })}
+          />
           <Input label="Remind this many days before expiry (comma separated)" value={rules.reminder_days_before} onChange={(e) => setRules({ ...rules, reminder_days_before: e.target.value })} />
           <div>
             <span className="mb-1 block font-semibold text-gray-600">Weekly off (for payroll)</span>
@@ -156,6 +164,7 @@ function SettingsForm({ gym, onSaved }: { gym: GymSettings; onSaved: () => Promi
                 reminder_days_before: days,
                 weekly_off: rules.weekly_off,
                 templates,
+                referral_reward_days: Math.max(0, Math.min(90, Number(rules.referral_reward_days) || 0)),
               },
             });
           }}>

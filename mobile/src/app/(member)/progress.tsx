@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Text } from 'react-native';
 
+import { StatsCard } from '@/components/engage';
 import { WeightBars } from '@/components/programs';
 import { Button, C, Card, ErrorText, Field, H1, H2, Loading, Muted, Screen, useLoad } from '@/components/ui';
 import { api } from '@/lib/api';
 import { niceDate } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
-import type { Measurement } from '@/lib/types';
+import type { Measurement, Stats } from '@/lib/types';
 
 export default function Progress() {
   const { t } = useI18n();
@@ -15,6 +16,7 @@ export default function Progress() {
   const [waist, setWaist] = useState('');
   const [err, setErr] = useState<string | null>(null);
   const [rows, error, reload] = useLoad(() => api.get<Measurement[]>('/me/measurements'));
+  const [stats, , reloadStats] = useLoad(() => api.get<Stats>('/me/stats'));
 
   const num = (v: string) => (v.trim() ? Number(v) : undefined);
   const add = async () => {
@@ -31,8 +33,9 @@ export default function Progress() {
   const latest = rows?.[rows.length - 1];
 
   return (
-    <Screen onRefresh={reload}>
+    <Screen onRefresh={async () => { await Promise.all([reload(), reloadStats()]); }}>
       <H1>{t('progress')}</H1>
+      {stats ? <StatsCard stats={stats} /> : null}
       <ErrorText error={error} />
       {!rows ? <Loading /> : null}
       {latest ? (
