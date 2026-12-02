@@ -35,6 +35,7 @@ function SettingsForm({ gym, onSaved }: { gym: GymSettings; onSaved: () => Promi
     address: gym.address ?? "",
     gstin: gym.gstin ?? "",
     gst_rate: String(gym.gst_rate_bp / 100),
+    upi_id: gym.upi_id ?? "",
   });
   const [rules, setRules] = useState({
     activate_on_partial: st.activate_on_partial ?? true,
@@ -68,7 +69,17 @@ function SettingsForm({ gym, onSaved }: { gym: GymSettings; onSaved: () => Promi
           <Input className="md:col-span-2" label="Address (shown on receipts)" value={basic.address} onChange={(e) => setBasic({ ...basic, address: e.target.value })} />
           <Input label="GSTIN (leave empty if not registered)" value={basic.gstin} onChange={(e) => setBasic({ ...basic, gstin: e.target.value.toUpperCase() })} />
           <Input label="GST rate %" inputMode="decimal" value={basic.gst_rate} onChange={(e) => setBasic({ ...basic, gst_rate: e.target.value })} />
+          <Input
+            className="md:col-span-2"
+            label="UPI ID for direct payments (e.g. ironzone@okaxis) — no gateway, no fees"
+            value={basic.upi_id}
+            onChange={(e) => setBasic({ ...basic, upi_id: e.target.value.trim() })}
+          />
         </div>
+        <p className="mt-2 text-xs text-gray-500">
+          With a UPI ID, members can pay from the app with Google Pay / PhonePe / Paytm and the desk can show a QR code.
+          UPI payments made from the app wait for staff to confirm the money arrived (Payments → UPI to confirm).
+        </p>
         <Button
           className="mt-3"
           onClick={() =>
@@ -78,6 +89,7 @@ function SettingsForm({ gym, onSaved }: { gym: GymSettings; onSaved: () => Promi
               address: basic.address || null,
               gstin: basic.gstin || null,
               gst_rate_bp: Math.round(Number(basic.gst_rate) * 100),
+              upi_id: basic.upi_id || null,
             })
           }>
           Save details

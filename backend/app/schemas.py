@@ -1,6 +1,6 @@
 """Pydantic v2 request/response models."""
 from datetime import date, datetime
-from typing import Generic, Literal, TypeVar
+from typing import Annotated, Generic, Literal, TypeVar
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
@@ -259,6 +259,7 @@ class DashboardOut(BaseModel):
     dues_paise: int = 0
     members_with_dues: int = 0
     pending_reminders: int = 0
+    upi_to_confirm: int = 0
 
 
 # ---------------------------------------------------------------- phase 2
@@ -328,20 +329,46 @@ class GymSettingsOut(BaseModel):
     razorpay_configured: bool
     razorpay_webhook_configured: bool
     online_payments: bool  # apps show "pay online" only when this is true
+    upi_id: str | None = None
+    upi_payments: bool = False  # direct UPI available (no gateway; staff confirm)
     saas_plan: str | None
     modules: list[str]
+
+
+TemplateKind = Literal["expiry_soon", "expired", "dues", "birthday"]
+
+
+class GymRules(BaseModel):
+    """The only keys allowed in Gym.settings, with types and limits."""
+    model_config = ConfigDict(extra="forbid")
+    activate_on_partial: bool | None = None
+    reminders_enabled: bool | None = None
+    reminder_days_before: list[Annotated[int, Field(ge=0, le=60)]] | None = Field(default=None, max_length=10)
+    reminder_days_after: list[Annotated[int, Field(ge=1, le=60)]] | None = Field(default=None, max_length=10)
+    birthday_wishes: bool | None = None
+    templates: dict[TemplateKind, Annotated[str, Field(max_length=500)]] | None = None
+    weekly_off: list[Annotated[int, Field(ge=0, le=6)]] | None = Field(default=None, max_length=7)
+    working_hours: str | None = Field(default=None, max_length=200)
+    checkin_method: Literal["qr", "manual", "both"] | None = None
+
+
+class Branding(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    primary_color: str | None = Field(default=None, pattern=r"^#[0-9a-fA-F]{6}$")
+    accent_color: str | None = Field(default=None, pattern=r"^#[0-9a-fA-F]{6}$")
 
 
 class GymSettingsIn(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=120)
     phone: str | None = None
     address: str | None = None
-    logo_url: str | None = Field(default=None, max_length=500)
+    logo_url: str | None = Field(default=None, max_length=500, pattern=r"^https://[^\s<>\"']+$")
     timezone: str | None = None
     gstin: str | None = Field(default=None, pattern=r"^[0-9A-Z]{15}$")
     gst_rate_bp: int | None = Field(default=None, ge=0, le=2800)
-    branding: dict | None = None
-    settings: dict | None = None
+    upi_id: str | None = Field(default=None, pattern=r"^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z0-9]{2,64}$")
+    branding: Branding | None = None
+    settings: GymRules | None = None
     razorpay_key_id: str | None = Field(default=None, max_length=64)
     razorpay_key_secret: str | None = Field(default=None, max_length=128)  # write-only
     razorpay_webhook_secret: str | None = Field(default=None, max_length=128)  # write-only
@@ -358,6 +385,27 @@ class ReminderOut(BaseModel):
     day: date
     message: str
     whatsapp_url: str | None = None
+
+
+class UpiRequestOut(BaseModel):
+    uri: str  # upi://pay?... — open it, or show it as a QR code
+    upi_id: str
+    payee_name: str
+    amount_paise: int
+    membership_id: int
+
+
+class UpiClaimIn(BaseModel):
+    amount_paise: int | None = Field(default=None, gt=0)  # default: the whole balance
+    reference: str | None = Field(default=None, pattern=r"^[A-Za-z0-9]{6,30}$")  # UPI ref / UTR
+
+
+class UpiPendingOut(BaseModel):
+    payment: PaymentOut
+    member_name: str
+    member_phone: str
+    plan_name: str | None
+    created_at: datetime
 
 
 class JobResult(BaseModel):

@@ -26,7 +26,10 @@ router = APIRouter(tags=["gym"])
 
 # ---------------------------------------------------------------- staff
 @router.get("/staff", response_model=list[StaffOut])
-def list_staff(user: User = Depends(require("staff:manage")), db: Session = Depends(get_db)):
+def list_staff(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Owners (staff:manage) and anyone who marks staff attendance can see the team list."""
+    if not effective_permissions(user) & {"staff:manage", "staff:attendance"}:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Not allowed")
     return db.scalars(scoped(User, user).where(User.role != "member").order_by(User.id)).all()
 
 

@@ -2,6 +2,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 
+import { UpiQr } from "@/components/upi-qr";
 import { Alert, Badge, Button, Card, Input, Loading, PageTitle, Select, Table, Td, useAction, useLoad } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -122,7 +123,7 @@ function MemberView() {
       {can("payments:view") ? (
         <>
           <h2 className="mb-2 mt-6 text-lg font-bold">Payments</h2>
-          <Table head={["Date", "Receipt", "Method", "Amount", "Status", ""]} empty={payments.length === 0}>
+          <Table head={["Date", "Receipt", "Method", "Amount", "Status", "Note", ""]} empty={payments.length === 0}>
             {payments.map((p) => (
               <tr key={p.id}>
                 <Td>{niceDate(p.paid_at)}</Td>
@@ -132,6 +133,7 @@ function MemberView() {
                 <Td>
                   <Badge status={p.status} />
                 </Td>
+                <Td className={p.note?.includes("OVERPAID") ? "text-xs font-bold text-red-700" : "text-xs text-gray-500"}>{p.note ?? ""}</Td>
                 <Td className="space-x-2 whitespace-nowrap">
                   {p.invoice_no ? <Button small kind="secondary" onClick={() => api.openHtml(`/payments/${p.id}/invoice`)}>Receipt</Button> : null}
                   {p.status === "paid" && can("payments:refund") ? (
@@ -234,6 +236,7 @@ function TakePayment({ ms, planName, run }: { ms: Membership; planName: string; 
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState("cash");
   const [link, setLink] = useState<string | null>(null);
+  const [showQr, setShowQr] = useState(false);
   return (
     <Card title={`Balance due: ${rupees(ms.balance_paise)}`} className="ring-2 ring-amber-300">
       <p className="mb-3 text-sm text-gray-600">{planName} · {ms.status.replace("_", " ")}</p>
@@ -266,7 +269,11 @@ function TakePayment({ ms, planName, run }: { ms: Membership; planName: string; 
           }>
           Online payment link
         </Button> : null}
+        {gym?.upi_payments ? (
+          <Button kind="secondary" onClick={() => setShowQr(!showQr)}>{showQr ? "Hide UPI QR" : "Show UPI QR"}</Button>
+        ) : null}
       </div>
+      {showQr ? <UpiQr membershipId={ms.id} amountPaise={amount ? toPaise(amount) ?? undefined : undefined} /> : null}
       {link ? <p className="mt-2 break-all text-xs text-gray-500">{link}</p> : null}
     </Card>
   );

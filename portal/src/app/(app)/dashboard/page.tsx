@@ -25,6 +25,11 @@ export default function DashboardPage() {
           <Link href="/payments/">
             <Stat label={`Dues (${data.members_with_dues} members)`} value={rupees(data.dues_paise)} tone={data.dues_paise ? "warn" : undefined} />
           </Link>
+          {data.upi_to_confirm ? (
+            <Link href="/payments/?tab=upi">
+              <Stat label="UPI payments to confirm" value={data.upi_to_confirm} tone="warn" />
+            </Link>
+          ) : null}
           <Link href="/reminders/">
             <Stat label="Reminders to send" value={data.pending_reminders} tone={data.pending_reminders ? "warn" : undefined} />
           </Link>

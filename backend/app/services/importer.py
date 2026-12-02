@@ -17,10 +17,12 @@ from sqlalchemy.orm import Session
 from ..audit import audit
 from ..auth import generate_temp_password, hash_password
 from ..models import Gym, Member, MembershipPlan, Payment, User
+from ..xlsx import append_row
 from .memberships import create_membership
 from .payments import settle
 
 MAX_ROWS = 2000
+MAX_SCAN_ROWS = 5000  # physical rows read, including blank ones
 MAX_BYTES = 2 * 1024 * 1024
 REQUIRED = ("name", "phone", "plan", "start_date")
 OPTIONAL = ("email", "gender", "dob", "paid_amount", "payment_method")
@@ -78,7 +80,7 @@ def parse_rows(content: bytes) -> list[dict]:
     except Exception:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Not a valid .xlsx file")
     ws = wb.worksheets[0]
-    rows = ws.iter_rows(values_only=True)
+    rows = ws.iter_rows(values_only=True, max_row=MAX_SCAN_ROWS)
     header = next(rows, None)
     if not header:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "The sheet is empty")
@@ -160,8 +162,8 @@ def run_import(db: Session, request: Request, actor: User, gym: Gym,
     creds = Workbook()
     ws = creds.active
     ws.title = "credentials"
-    ws.append(["name", "phone", "gym_code", "login_id", "temp_password", "plan", "valid_till",
-               "balance_due"])
+    append_row(ws, ["name", "phone", "gym_code", "login_id", "temp_password", "plan", "valid_till",
+                    "balance_due"])
     for g in good:
         member = Member(gym_id=gym.id, name=g["name"], phone=g["phone"], email=g["email"],
                         gender=g["gender"], dob=g["dob"], join_date=g["start"])
@@ -181,8 +183,8 @@ def run_import(db: Session, request: Request, actor: User, gym: Gym,
             db.add(pay)
             db.flush()
             settle(db, pay)
-        ws.append([g["name"], g["phone"], gym.code, g["phone"], g["temp"], g["plan"].name,
-                   ms.end_date.strftime("%d-%m-%Y"), ms.balance_paise / 100])
+        append_row(ws, [g["name"], g["phone"], gym.code, g["phone"], g["temp"], g["plan"].name,
+                        ms.end_date.strftime("%d-%m-%Y"), ms.balance_paise / 100])
     audit(db, request, actor, "member.import", "member", None, {"count": len(good)})
     db.commit()
     buf = io.BytesIO()

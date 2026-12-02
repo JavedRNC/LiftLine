@@ -18,13 +18,14 @@ from ..models import (
 from ..schemas import PaymentIn
 from ..tenancy import get_scoped_or_404
 from . import razorpay as rzp
+from .common import gym_now
 from .memberships import transition
 
 
 def _next_invoice_no(db: Session, gym_id: int) -> str:
     gym = db.scalar(select(Gym).where(Gym.id == gym_id).with_for_update())  # serialise numbering
     gym.invoice_seq += 1
-    return f"{gym.code.upper()}-{utcnow().year}-{gym.invoice_seq:05d}"
+    return f"{gym.code.upper()}-{gym_now(gym).year}-{gym.invoice_seq:05d}"
 
 
 def _activation_allowed(gym: Gym, ms: Membership) -> bool:
@@ -47,6 +48,14 @@ def settle(db: Session, payment: Payment, *, razorpay_payment_id: str | None = N
     if payment.membership_id:
         ms = db.scalar(select(Membership).where(Membership.id == payment.membership_id)
                        .with_for_update())
+        over = ms.paid_paise + payment.amount_paise - ms.amount_due_paise
+        if over > 0:
+            # Money already arrived (e.g. two online payments, or online + desk). Record it, but
+            # flag it loudly so staff refund or adjust it.
+            from .paylinks import rupees
+            payment.note = f"{payment.note + ' | ' if payment.note else ''}OVERPAID by {rupees(over)} — refund or adjust"[:200]
+            audit(db, None, None, "payment.overpaid", "payment", payment.id,
+                  {"membership_id": ms.id, "over_paise": over}, gym_id=payment.gym_id)
         ms.paid_paise += payment.amount_paise
         gym = db.get(Gym, payment.gym_id)
         if ms.status == MembershipStatus.PENDING and _activation_allowed(gym, ms):
@@ -90,6 +99,10 @@ def refund(db: Session, request: Request, actor: User, payment_id: int, reason: 
     if pay.membership_id:
         ms = db.scalar(select(Membership).where(Membership.id == pay.membership_id).with_for_update())
         ms.paid_paise = max(ms.paid_paise - pay.amount_paise, 0)
+        # fully refunded -> back to unpaid, so the member can't keep checking in for free
+        if ms.paid_paise == 0 and ms.amount_due_paise > 0 and ms.status in (
+                MembershipStatus.ACTIVE, MembershipStatus.FROZEN):
+            transition(ms, MembershipStatus.PENDING)
     audit(db, request, actor, "payment.refund", "payment", pay.id,
           {"amount_paise": pay.amount_paise, "method": pay.method, "reason": reason})
     db.commit()
@@ -120,6 +133,13 @@ def start_online_payment(db: Session, ms: Membership, *, actor: User | None,
     if existing and _aware(existing.created_at) > utcnow() - ORDER_REUSE_WINDOW:
         pay, order_id = existing, existing.razorpay_order_id
     else:
+        # older unpaid orders for a different amount are superseded (still settle-able if the
+        # member actually completes one — settle() then flags the overpayment)
+        for old in db.scalars(select(Payment).where(
+                Payment.membership_id == ms.id, Payment.status == PaymentStatus.CREATED,
+                Payment.method == "razorpay")):
+            old.status = PaymentStatus.FAILED
+            old.note = "superseded by a newer order"
         pay = Payment(gym_id=gym.id, member_id=member.id, membership_id=ms.id,
                       amount_paise=amount, method="razorpay",
                       taken_by=actor.id if actor else None)

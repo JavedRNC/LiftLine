@@ -86,6 +86,15 @@ const en = {
   done: 'Done',
   payAtDesk: 'Please pay at the front desk',
   renewAtDesk: 'Renew at the front desk',
+  payByUpi: 'Pay by UPI',
+  iHavePaid: "I've paid",
+  upiRef: 'UPI reference no. (optional)',
+  upiWaiting: 'UPI payment sent — waiting for the gym to confirm',
+  noUpiApp: 'No UPI app found. Pay to this UPI ID:',
+  showUpiQr: 'Show UPI QR',
+  upiToConfirm: 'UPI payments to confirm',
+  received: 'Received',
+  notReceived: 'Not received',
 };
 
 type Key = keyof typeof en;
@@ -172,6 +181,15 @@ const hi: Partial<Record<Key, string>> = {
   done: 'हो गया',
   payAtDesk: 'कृपया फ्रंट डेस्क पर भुगतान करें',
   renewAtDesk: 'फ्रंट डेस्क पर रिन्यू करें',
+  payByUpi: 'UPI से भुगतान करें',
+  iHavePaid: 'मैंने भुगतान कर दिया',
+  upiRef: 'UPI रेफ़रेंस नंबर (वैकल्पिक)',
+  upiWaiting: 'UPI भुगतान भेजा गया — जिम की पुष्टि का इंतज़ार',
+  noUpiApp: 'कोई UPI ऐप नहीं मिला। इस UPI ID पर भुगतान करें:',
+  showUpiQr: 'UPI QR दिखाएं',
+  upiToConfirm: 'पुष्टि वाले UPI भुगतान',
+  received: 'मिल गया',
+  notReceived: 'नहीं मिला',
 };
 
 type Lang = 'en' | 'hi';

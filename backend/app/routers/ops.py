@@ -22,6 +22,7 @@ from ..models import (
     AuditLog, CheckIn, Lead, Member, Membership, MembershipPlan, Payment, PaymentStatus, Payroll,
     StaffAttendance, StaffSalary, User, utcnow,
 )
+from ..xlsx import append_row
 from ..schemas import MemberCreate, MemberCreated, MemberOut
 from ..schemas_ops import (
     AuditOut, LeadIn, LeadOut, LeadUpdate, MediaSignOut, PayrollAdjust, PayrollOut, PayrollRunIn,
@@ -309,9 +310,9 @@ def _xlsx(name: str, header: list[str], rows: list[list]) -> Response:
     wb = Workbook()
     ws = wb.active
     ws.title = name[:31]
-    ws.append(header)
+    append_row(ws, header)
     for r in rows:
-        ws.append(["" if v is None else v for v in r])
+        append_row(ws, r)
     for i, h in enumerate(header, start=1):
         ws.column_dimensions[get_column_letter(i)].width = max(12, len(h) + 4)
     ws.freeze_panes = "A2"
@@ -440,5 +441,11 @@ def sign_upload(body: MediaSignIn, user: User = Depends(current_user), db: Sessi
 
 
 def is_trusted_media_url(url: str, gym_id: int) -> bool:
+    """Only images uploaded to OUR Cloudinary account, in this gym's folder."""
+    if not get_settings().cloudinary_url:
+        return False
+    _, _, cloud = _cloudinary()
     u = urlparse(url)
-    return u.scheme == "https" and u.hostname == "res.cloudinary.com" and f"/liftline/gym-{gym_id}/" in u.path
+    return (u.scheme == "https" and u.hostname == "res.cloudinary.com"
+            and u.path.startswith(f"/{cloud}/image/upload/")
+            and f"/liftline/gym-{gym_id}/" in u.path)

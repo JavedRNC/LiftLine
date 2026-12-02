@@ -1,5 +1,6 @@
 from fastapi import HTTPException, Request, status
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..audit import audit
@@ -29,7 +30,11 @@ def check_in(db: Session, request: Request, actor: User, data: CheckInIn) -> Che
     ci = CheckIn(gym_id=actor.gym_id, member_id=member.id, day=today, method=data.method,
                  by=actor.id)
     db.add(ci)
-    db.flush()
+    try:
+        db.flush()
+    except IntegrityError:  # two desks scanned the same member at the same moment
+        db.rollback()
+        raise HTTPException(status.HTTP_409_CONFLICT, "Already checked in today")
     audit(db, request, actor, "checkin.create", "checkin", ci.id, {"member_id": member.id})
     db.commit()
     return ci

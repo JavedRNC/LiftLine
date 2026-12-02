@@ -90,8 +90,8 @@ def test_spoofed_forwarded_headers_do_not_bypass_ip_limit(client):
 
 
 def test_db_lockout_after_repeated_failures(client):
-    from app.ratelimit import login_limiter
-    for _ in range(10):
+    from app.ratelimit import ACCT_LIMIT, login_limiter
+    for _ in range(ACCT_LIMIT):
         login_limiter.reset()  # simulate many instances / IPs: only the DB lock remains
         login(client, "desk", "bad-pass")
     login_limiter.reset()
@@ -119,3 +119,35 @@ def test_prod_refuses_unsafe_secret():
         Settings(**{**ok, "encryption_key": None}).validate_runtime()
     with pytest.raises(RuntimeError):
         Settings(**{**ok, "public_base_url": "http://api.example.in"}).validate_runtime()
+
+
+def test_locked_real_account_and_fake_account_look_the_same(client):
+    """No account enumeration through the lockout: both get 429 after the same number of tries."""
+    from app.ratelimit import ACCT_LIMIT, login_limiter
+    out = {}
+    for who in ("desk", "no-such-user"):
+        for i in range(ACCT_LIMIT):
+            login_limiter.clear(f"ai:demo|{who}|testclient")  # spread over "many IPs"
+            login(client, who, "bad-pass")
+        login_limiter.clear(f"ai:demo|{who}|testclient")
+        out[who] = login(client, who, "bad-pass")
+    assert out["desk"].status_code == out["no-such-user"].status_code == 429
+    assert out["desk"].json() == out["no-such-user"].json()
+
+
+def test_forwarded_for_ignored_unless_trusted(client, monkeypatch):
+    from app.config import get_settings
+    from app.ratelimit import client_ip
+    from starlette.requests import Request
+    req = Request({"type": "http", "headers": [(b"x-forwarded-for", b"6.6.6.6")], "client": ("10.0.0.9", 1)})
+    monkeypatch.setattr(get_settings(), "trust_proxy", False)
+    assert client_ip(req) == "10.0.0.9"
+    monkeypatch.setattr(get_settings(), "trust_proxy", True)
+    assert client_ip(req) == "6.6.6.6"
+
+
+def test_prod_refuses_demo_seed():
+    ok = dict(env="prod", secret_key="s" * 40, database_url="postgresql://x/y",
+              encryption_key="k", public_base_url="https://api.example.in")
+    with pytest.raises(RuntimeError):
+        Settings(**ok, seed_demo=True).validate_runtime()

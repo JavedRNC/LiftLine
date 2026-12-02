@@ -4,7 +4,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..audit import audit
-from ..auth import ALL_GYM_PERMISSIONS, generate_temp_password, hash_password
+from ..auth import (
+    ALL_GYM_PERMISSIONS, ROLE_PERMISSIONS, effective_permissions, generate_temp_password,
+    hash_password,
+)
 from ..models import Gym, SaaSPlan, User
 from ..schemas import GymCreate, GymUpdate, StaffCreate
 
@@ -58,6 +61,12 @@ def create_staff(db: Session, request: Request, actor: User, data: StaffCreate) 
     bad = set(data.permissions) - ALL_GYM_PERMISSIONS
     if bad:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, f"Unknown permissions: {sorted(bad)}")
+    # Nobody can create an account more powerful than themselves.
+    mine = effective_permissions(actor)
+    beyond = (set(data.permissions) | set(ROLE_PERMISSIONS[data.role])) - mine
+    if beyond:
+        raise HTTPException(status.HTTP_403_FORBIDDEN,
+                            f"You cannot grant permissions you don't have: {sorted(beyond)}")
     exists = db.scalar(select(User.id).where(User.gym_id == actor.gym_id,
                                              User.login_id == data.login_id))
     if exists:

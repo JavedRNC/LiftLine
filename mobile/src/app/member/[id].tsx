@@ -8,6 +8,7 @@ import { useAuth } from '@/lib/auth';
 import { daysLeft, niceDate, rupees, toPaise } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import type { MemberDetail, Membership, PayLink, Payment, Plan } from '@/lib/types';
+import { DeskUpiQr } from '@/components/upi';
 
 type Method = 'cash' | 'upi' | 'card';
 
@@ -107,6 +108,7 @@ export default function MemberScreen() {
               }, '')
             }
           /> : null}
+          {gym?.upi_payments ? <DeskUpiQr membershipId={owing.id} amountPaise={amount ? toPaise(amount) : null} /> : null}
         </Card>
       ) : null}
 

@@ -22,7 +22,7 @@ MATRIX = {
     ("POST", "/api/checkins"): {"owner", "manager", "front_desk"},
     ("GET", "/api/checkins/today"): {"owner", "manager", "front_desk", "trainer"},
     ("GET", "/api/dashboard"): {"owner", "manager"},
-    ("GET", "/api/staff"): {"owner"},
+    ("GET", "/api/staff"): {"owner", "manager"},
     ("POST", "/api/staff"): {"owner"},
     ("GET", "/api/dues"): {"owner", "manager", "front_desk"},
     ("POST", "/api/payments/999/refund"): {"owner"},

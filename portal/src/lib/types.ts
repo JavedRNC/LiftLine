@@ -96,6 +96,7 @@ export interface Payment {
   status: string;
   invoice_no: string | null;
   paid_at: string | null;
+  note?: string | null;
 }
 
 export interface CheckIn {
@@ -116,6 +117,7 @@ export interface Dashboard {
   dues_paise: number;
   members_with_dues: number;
   pending_reminders: number;
+  upi_to_confirm: number;
 }
 
 export interface Reminder {
@@ -231,6 +233,8 @@ export interface GymSettings {
   razorpay_configured: boolean;
   razorpay_webhook_configured: boolean;
   online_payments: boolean;
+  upi_id: string | null;
+  upi_payments: boolean;
   saas_plan: string | null;
   modules: string[];
 }
@@ -291,4 +295,20 @@ export interface AdminGym {
   suspended: boolean;
   saas_plan_id: number | null;
   saas_plan_code: string | null;
+}
+
+export interface UpiRequest {
+  uri: string;
+  upi_id: string;
+  payee_name: string;
+  amount_paise: number;
+  membership_id: number;
+}
+
+export interface UpiPending {
+  payment: Payment;
+  member_name: string;
+  member_phone: string;
+  plan_name: string | null;
+  created_at: string;
 }

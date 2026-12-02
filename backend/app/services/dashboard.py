@@ -50,4 +50,7 @@ def build(db: Session, user: User) -> DashboardOut:
                         revenue_today_paise=revenue(t0, t1), revenue_month_paise=revenue(m0, t1),
                         new_members_month=new_members, expiring_7_days=expiring,
                         dues_paise=int(dues), members_with_dues=owing_members,
-                        pending_reminders=count_pending(db, g, today))
+                        pending_reminders=count_pending(db, g, today),
+                        upi_to_confirm=db.scalar(select(func.count()).select_from(Payment).where(
+                            Payment.gym_id == g, Payment.method == "upi",
+                            Payment.status == PaymentStatus.CREATED)) or 0)

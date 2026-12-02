@@ -287,7 +287,7 @@ def test_link_tokens_and_login_tokens_do_not_mix(client, desk, online):
 
 # ---------------------------------------------------------------- settings
 def test_settings_validation_and_permissions(client, owner, desk):
-    assert client.put("/api/gym", headers=owner, json={"settings": {"hack": 1}}).status_code == 400
+    assert client.put("/api/gym", headers=owner, json={"settings": {"hack": 1}}).status_code == 422
     assert client.put("/api/gym", headers=owner, json={"timezone": "Mars/Base"}).status_code == 400
     assert client.put("/api/gym", headers=owner, json={"gstin": "short"}).status_code == 422
     assert client.put("/api/gym", headers=desk, json={"name": "X"}).status_code == 403

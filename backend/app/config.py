@@ -19,8 +19,9 @@ class Settings(BaseSettings):
     bcrypt_rounds_user: int = 12
     bcrypt_rounds_temp: int = 8
 
-    # Client IP: behind Render's proxy we take the LAST X-Forwarded-For entry.
-    trust_proxy: bool = True
+    # Client IP: behind Render's proxy we take the LAST X-Forwarded-For entry. Off by default:
+    # without a proxy that appends the real IP, the header is attacker-controlled.
+    trust_proxy: bool = False
     # Only honour CF-Connecting-IP when actually behind Cloudflare.
     behind_cloudflare: bool = False
 
@@ -78,6 +79,8 @@ class Settings(BaseSettings):
             raise RuntimeError("SQLite is not allowed in prod; set DATABASE_URL to Postgres")
         if "*" in self.cors_list:
             raise RuntimeError("Wildcard CORS is not allowed in prod")
+        if self.seed_demo or self.demo_password:
+            raise RuntimeError("SEED_DEMO / DEMO_PASSWORD must not be set in prod")
         if not self.encryption_key:
             raise RuntimeError("ENCRYPTION_KEY must be set in prod")
         if not self.public_base_url.startswith("https://"):

@@ -17,6 +17,7 @@
 | GST tax invoice / receipt | 2 | ✅ |
 | Excel import (dry run, credentials sheet) | 2 | ✅ |
 | Gym settings | 2 | ✅ |
+| Direct UPI payments (QR / pay-by-UPI + staff confirm, no gateway) | 2 | ✅ |
 | Daily job: expiry, freezes, reminders via one-tap wa.me links, birthdays | 2 | ✅ (auto-send via WhatsApp Business API ⏸ later) |
 | Classes, bookings, waitlist, trainer attendance | 3 | ✅ |
 | Trainer assignment, workout & diet plans, body measurements / BMI | 3 | ✅ |

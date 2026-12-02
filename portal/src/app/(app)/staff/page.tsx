@@ -12,7 +12,7 @@ const thisMonth = () => new Date().toISOString().slice(0, 7);
 export default function StaffPage() {
   const { can } = useAuth();
   const [month, setMonth] = useState(thisMonth());
-  const staff = useLoad(() => (can("staff:manage") ? api.get<Staff[]>("/staff") : Promise.resolve<Staff[]>([])));
+  const staff = useLoad(() => api.get<Staff[]>("/staff"));
   const att = useLoad(() => api.get<StaffAttendance[]>(`/staff/attendance?month=${month}`), [month]);
   const payroll = useLoad(() => (can("payroll:manage") ? api.get<PayrollRow[]>(`/payroll?month=${month}`) : Promise.resolve<PayrollRow[]>([])), [month]);
   const act = useAction();

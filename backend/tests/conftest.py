@@ -33,6 +33,7 @@ def client(tmp_path, monkeypatch):
         "DEMO_PASSWORD": DEMO_PW,
         "CORS_ORIGINS": "http://localhost:3000",
         "CRON_TOKEN": "cron-test-token",
+        "TRUST_PROXY": "true",  # tests exercise the proxy path
         "PUBLIC_BASE_URL": "https://api.liftline.test",
     }
     for k, v in env.items():

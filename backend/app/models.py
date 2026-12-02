@@ -63,6 +63,8 @@ class Gym(TimestampMixin, Base):
     # GST: prices are GST-inclusive; rate in basis points (1800 = 18%). None = not registered.
     gstin: Mapped[str | None] = mapped_column(String(15), nullable=True)
     gst_rate_bp: Mapped[int] = mapped_column(Integer, default=1800)
+    # Direct UPI (no gateway): members pay to this VPA, staff confirm receipt.
+    upi_id: Mapped[str | None] = mapped_column(String(120), nullable=True)
     # Each gym collects into its OWN Razorpay account. Secrets are Fernet-encrypted at rest.
     razorpay_key_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     razorpay_key_secret_enc: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -185,7 +187,8 @@ class Payment(TimestampMixin, TenantMixin, Base):
 # ---------------------------------------------------------------- attendance
 class CheckIn(TimestampMixin, TenantMixin, Base):
     __tablename__ = "checkins"
-    __table_args__ = (Index("ix_checkin_gym_day", "gym_id", "day"),)
+    __table_args__ = (Index("ix_checkin_gym_day", "gym_id", "day"),
+                      UniqueConstraint("member_id", "day", name="uq_checkin_member_day"))
     id: Mapped[int] = mapped_column(primary_key=True)
     member_id: Mapped[int] = mapped_column(ForeignKey("members.id"), index=True)
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

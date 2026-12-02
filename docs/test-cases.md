@@ -25,6 +25,9 @@ Access matrix: each role can call exactly the endpoints it should.
 - `test_db_lockout_after_repeated_failures`
 - `test_suspended_gym_blocks_login_and_tokens`
 - `test_prod_refuses_unsafe_secret`
+- `test_locked_real_account_and_fake_account_look_the_same`: No account enumeration through the lockout: both get 429 after the same number of tries.
+- `test_forwarded_for_ignored_unless_trusted`
+- `test_prod_refuses_demo_seed`
 
 ## Billing
 
@@ -110,6 +113,34 @@ Phase 4/5: leads, staff attendance & payroll, audit, reports, media signing.
 - `test_audit_view_owner_only_and_filters`
 - `test_excel_reports`
 - `test_media_signing_and_photo_url_validation`
+
+## Review Fixes
+
+Regression tests for the 2 Dec 2026 code/security review, plus direct UPI payments.
+
+- `test_1_exports_never_contain_live_formulas`
+- `test_2_staff_cannot_grant_more_than_they_have`
+- `test_3_heavy_endpoints_run_in_threadpool`
+- `test_4_removed_member_can_rejoin_with_same_phone`
+- `test_5_stale_unpaid_membership_is_closed_by_daily_job`
+- `test_5_front_desk_can_cancel_only_unpaid_sales`
+- `test_6_settings_are_type_checked`
+- `test_6_templates_cannot_reach_python_attributes`
+- `test_7_phone_change_moves_login_and_rejects_duplicates`
+- `test_9_overpayment_is_recorded_and_flagged`
+- `test_10_checkin_unique_per_member_per_day`
+- `test_12_photo_must_come_from_our_cloudinary_account`
+- `test_13_staff_pay_links_refused_without_online_payments`
+- `test_13_pay_page_has_strict_csp`
+- `test_15_full_refund_makes_membership_unpaid_again`
+- `test_15_invoice_number_uses_gym_local_year`
+- `test_upi_id_validation`
+- `test_upi_request_uri_has_amount_and_payee`
+- `test_upi_member_claim_then_staff_confirm`
+- `test_upi_reject_and_rules`
+- `test_upi_not_set_up`
+- `test_upi_mentioned_in_offline_reminders`
+- `test_upi_trainer_cannot_confirm`
 
 ## Tenancy
 

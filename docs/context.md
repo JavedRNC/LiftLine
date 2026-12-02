@@ -18,6 +18,29 @@ API reference: [api.md](api.md). Deploying: [deploy.md](deploy.md).
   and reminders use desk wording with no payment link. Without WhatsApp API creds, reminders are
   one-tap `wa.me` links that staff send. Turning either on later needs only keys, no code change.
 
+## Direct UPI payments (no gateway, added 2 Dec 2026)
+- The gym owner saves a UPI ID in Settings — the only setup, and it's on the gym's side.
+- Member app: "Pay by UPI" opens Google Pay / PhonePe / Paytm with the amount filled in (or shows
+  a QR), then "I've paid" (optional UPI reference) creates a **claim**: a `upi` payment in status
+  `created`. A claim never activates anything; staff confirm it ("Received") after seeing the money,
+  or reject it. One open claim per membership.
+- Desk: "Show UPI QR" in the app and portal for the member to scan; record it as a UPI payment.
+- Offline reminders mention the UPI ID when one is set.
+
+## Code/security review fixes (2 Dec 2026)
+Excel exports never write formulas · staff can't create accounts more powerful than themselves ·
+import and webhook run in the threadpool · removed members can rejoin with the same phone (old
+login renamed `…~removedN`) · unpaid sales whose period has passed are auto-cancelled by the daily
+job, and the desk can cancel an unpaid sale · gym settings/branding/logo are type-checked and
+templates use safe `{placeholder}` substitution (no `str.format`) · phone change moves the app
+login and rejects duplicates · overpayments are recorded but flagged `OVERPAID` + audited · one
+check-in per member per day enforced in the DB · `TRUST_PROXY` defaults to false (true on Render) ·
+login lockout uses the same threshold as the per-account limiter (25 / 15 min) so real and fake
+accounts look identical · photos must come from our Cloudinary account · staff pay links refused
+when online payments are off · pay page has a nonce CSP · a full refund puts the membership back
+to unpaid · invoice year uses gym-local time · demo seeding refused in prod · portal: CSP headers
+(`vercel.json`, `public/_headers`), managers see the staff list, members' portal sessions are cleared.
+
 ## Decisions
 - **Login = gym code + login ID + password.** `login_id` is unique per gym, so the same phone can
   be a member at two gyms. Super admin logs in without a gym code.

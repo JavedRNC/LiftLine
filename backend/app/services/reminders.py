@@ -5,6 +5,7 @@ front-desk staff send from their phone (GET /api/reminders/pending). With creden
 sent automatically through the Meta Cloud API.
 """
 import logging
+import re
 from datetime import date, timedelta
 from urllib.parse import quote
 
@@ -58,22 +59,44 @@ def _template(gym: Gym, kind: str, online: bool) -> str:
     return custom or (TEMPLATES if online else TEMPLATES_OFFLINE)[kind]
 
 
+def _upi_hint(gym: Gym, online: bool, text: str, kind: str) -> str:
+    """Without a gateway, tell members they can also pay by UPI (default templates only)."""
+    custom = (gym.settings or {}).get("templates", {}).get(kind)
+    if online or custom or not gym.upi_id or kind == "birthday":
+        return text
+    return f"{text} You can also pay by UPI to {gym.upi_id} from the LiftLine app."
+
+
 def _desk(gym: Gym) -> str:
     """What {link} becomes in a custom template when there is no online payment."""
     return f"call {gym.phone}" if gym.phone else "the front desk"
 
 
+_PLACEHOLDER = re.compile(r"\{(\w+)\}")
+
+
 def _fmt(tpl: str, **kw) -> str:
-    try:
-        return tpl.format(**kw)
-    except (KeyError, IndexError, ValueError):
-        return TEMPLATES.get(kw.get("_kind", ""), tpl)
+    """Fill {name}-style placeholders. Deliberately NOT str.format: owner-written templates must
+    not reach attributes like {name.__class__}. Unknown placeholders are left as typed."""
+    values = {k: str(v) for k, v in kw.items() if not k.startswith("_")}
+    return _PLACEHOLDER.sub(lambda m: values.get(m.group(1), m.group(0)), tpl)
 
 
 # ---------------------------------------------------------------- state upkeep
 def upkeep(db: Session, gym: Gym, today: date) -> int:
-    """Expire ended memberships and start/finish freezes. Returns count expired."""
+    """Expire ended memberships, close stale unpaid ones, start/finish freezes. Returns count expired."""
     expired = 0
+    # Unpaid sales whose whole period has passed: nothing paid -> cancelled; part paid -> expired
+    # (the balance stays visible as dues). Otherwise they would block new sales forever.
+    for ms in db.scalars(select(Membership).where(
+            Membership.gym_id == gym.id, Membership.status == S.PENDING,
+            Membership.end_date < today)):
+        if ms.paid_paise == 0:
+            ms.status = S.CANCELLED
+            ms.note = f"{ms.note + ' | ' if ms.note else ''}Auto-cancelled: never paid"
+        else:
+            ms.status = S.EXPIRED
+            expired += 1
     for ms in db.scalars(select(Membership).where(
             Membership.gym_id == gym.id, Membership.status.in_((S.ACTIVE, S.FROZEN)),
             Membership.end_date < today)):
@@ -140,9 +163,9 @@ def build(db: Session, gym: Gym, today: date) -> list[Notification]:
         if online and plan.active:
             tok, _ = paylinks.make_token("renew", gym.id, member_id=member.id, plan_id=plan.id)
             link = paylinks.url_for(tok)
-        text = _fmt(_template(gym, kind, online and plan.active), _kind=kind,
+        text = _upi_hint(gym, online, _fmt(_template(gym, kind, online and plan.active), _kind=kind,
                     name=member.name.split()[0], plan=plan.name, gym=gym.name,
-                    end=ms.end_date.strftime("%d %b"), link=link)
+                    end=ms.end_date.strftime("%d %b"), link=link), kind)
         add(member, kind, text)
 
     # dues: weekly nudge (every 7 days after the sale) while a balance remains
@@ -161,9 +184,9 @@ def build(db: Session, gym: Gym, today: date) -> list[Notification]:
         if online:
             tok, _ = paylinks.make_token("pay", gym.id, membership_id=ms.id)
             link = paylinks.url_for(tok)
-        text = _fmt(_template(gym, "dues", online), _kind="dues", name=member.name.split()[0],
-                    plan=plan.name, gym=gym.name, amount=paylinks.rupees(ms.balance_paise),
-                    link=link)
+        text = _upi_hint(gym, online, _fmt(_template(gym, "dues", online), _kind="dues",
+                                           name=member.name.split()[0], plan=plan.name, gym=gym.name,
+                                           amount=paylinks.rupees(ms.balance_paise), link=link), "dues")
         add(member, "dues", text)
 
     # birthdays

@@ -23,7 +23,9 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 INVALID = HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid credentials")
 TOO_MANY = HTTPException(status.HTTP_429_TOO_MANY_REQUESTS,
                          "Too many attempts, please try again later")
-DB_LOCK_AFTER, DB_LOCK_MINUTES = 10, 15
+# DB lockout uses the same threshold/window as the per-account limiter, so a real account and a
+# made-up one behave identically (both answer 429 after the same number of failures): no enumeration.
+DB_LOCK_AFTER, DB_LOCK_MINUTES = rl.ACCT_LIMIT, rl.ACCT_WINDOW // 60
 
 
 def _aware(dt: datetime | None) -> datetime | None:

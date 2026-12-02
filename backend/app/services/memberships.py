@@ -13,9 +13,9 @@ from .common import gym_today
 LIVE = (S.PENDING, S.ACTIVE, S.FROZEN)
 
 TRANSITIONS = {
-    S.PENDING: {S.ACTIVE, S.CANCELLED},
-    S.ACTIVE: {S.EXPIRED, S.FROZEN, S.CANCELLED},
-    S.FROZEN: {S.ACTIVE, S.EXPIRED, S.CANCELLED},
+    S.PENDING: {S.ACTIVE, S.CANCELLED, S.EXPIRED},
+    S.ACTIVE: {S.EXPIRED, S.FROZEN, S.CANCELLED, S.PENDING},  # -> pending only via full refund
+    S.FROZEN: {S.ACTIVE, S.EXPIRED, S.CANCELLED, S.PENDING},
     S.EXPIRED: set(),
     S.CANCELLED: set(),
 }
@@ -137,7 +137,14 @@ def unfreeze(db: Session, request: Request, actor: User, ms_id: int) -> Membersh
 
 
 def cancel(db: Session, request: Request, actor: User, ms_id: int, reason: str) -> Membership:
+    """memberships:manage can cancel anything; memberships:sell can cancel an UNPAID sale
+    (a mistake at the desk, or an abandoned renewal) so it stops blocking new sales."""
+    from ..auth import effective_permissions
     ms = get_scoped_or_404(db, Membership, ms_id, actor, for_update=True)
+    perms = effective_permissions(actor)
+    unpaid_sale = ms.status == S.PENDING and ms.paid_paise == 0
+    if "memberships:manage" not in perms and not (unpaid_sale and "memberships:sell" in perms):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Not allowed")
     before = ms.status
     transition(ms, S.CANCELLED)
     ms.note = f"{ms.note + ' | ' if ms.note else ''}Cancelled: {reason}"

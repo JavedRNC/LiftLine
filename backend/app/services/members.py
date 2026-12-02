@@ -10,6 +10,10 @@ from ..tenancy import get_scoped_or_404, scoped
 from .common import gym_of, gym_today
 
 
+def login_from_phone(phone: str) -> str:
+    return phone.replace(" ", "").replace("-", "")
+
+
 def _enforce_member_limit(db: Session, user: User) -> None:
     gym = gym_of(db, user)
     limit = gym.saas_plan.max_members if gym.saas_plan else None
@@ -39,7 +43,7 @@ def create_member(db: Session, request: Request, actor: User,
 
     login_id = temp = None
     if data.create_login:
-        login_id = data.phone.replace(" ", "").replace("-", "")
+        login_id = login_from_phone(data.phone)
         taken = db.scalar(select(User.id).where(User.gym_id == actor.gym_id,
                                                 User.login_id == login_id))
         if taken:
@@ -89,6 +93,21 @@ def update_member(db: Session, request: Request, actor: User, member_id: int,
         from ..routers.ops import is_trusted_media_url
         if not is_trusted_media_url(changes["photo_url"], actor.gym_id):
             raise HTTPException(status.HTTP_400_BAD_REQUEST, "photo_url must be an uploaded LiftLine image")
+    if "phone" in changes and changes["phone"] and changes["phone"] != member.phone:
+        new_phone = changes["phone"]
+        dup = db.scalar(scoped(Member, actor).where(Member.phone == new_phone, Member.active.is_(True),
+                                                    Member.id != member.id))
+        if dup:
+            raise HTTPException(status.HTTP_409_CONFLICT, "Another member has this phone")
+        if member.user_id:  # app login is the phone number: move it too
+            u = db.get(User, member.user_id)
+            new_login = login_from_phone(new_phone)
+            if u and u.login_id == login_from_phone(member.phone):
+                taken = db.scalar(select(User.id).where(User.gym_id == actor.gym_id,
+                                                        User.login_id == new_login, User.id != u.id))
+                if taken:
+                    raise HTTPException(status.HTTP_409_CONFLICT, "That phone is already used as a login")
+                u.login_id = new_login
     before = {k: getattr(member, k) for k in changes}
     for k, v in changes.items():
         setattr(member, k, v)
@@ -109,5 +128,7 @@ def soft_delete_member(db: Session, request: Request, actor: User, member_id: in
         u = db.get(User, member.user_id)
         if u:
             u.active = False
+            # free the phone-based login so the person can rejoin later with the same number
+            u.login_id = f"{u.login_id}~removed{u.id}"[:64]
     audit(db, request, actor, "member.delete", "member", member.id, {"name": member.name})
     db.commit()

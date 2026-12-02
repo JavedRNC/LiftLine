@@ -6,7 +6,7 @@ import { Alert, Button, Input } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, logout } = useAuth();
   const router = useRouter();
   // Remembered gym code (read after hydration so the prerendered HTML matches).
   const savedCode = useSyncExternalStore(
@@ -29,6 +29,7 @@ export default function LoginPage() {
     try {
       const me = await login(gymCode, loginId, password, remember);
       if (me.role === "member") {
+        logout(); // don't leave a member session behind in the portal
         setError("Members use the LiftLine mobile app.");
         return;
       }

@@ -19,8 +19,9 @@ Errors: `{"detail": "..."}`. Money is always in **paise** (₹1 = 100). Interact
 | Method | Path | Permission |
 |---|---|---|
 | GET | /gym | any gym user (Razorpay key id hidden unless settings:manage) |
-| PUT | /gym | settings:manage — name, contact, timezone, GSTIN + rate, branding, `settings`, Razorpay keys (write-only) |
-| GET/POST | /staff | staff:manage |
+| PUT | /gym | settings:manage — name, contact, timezone, GSTIN + rate, UPI ID, branding (`primary_color`, `accent_color`), `settings`, Razorpay keys (write-only) |
+| GET | /staff | staff:manage or staff:attendance |
+| POST | /staff | staff:manage — can't grant more than the caller has |
 | GET | /plans | any gym user |
 | POST · PUT · DELETE | /plans, /plans/{id} | plans:manage (DELETE = deactivate) |
 
@@ -39,7 +40,7 @@ Errors: `{"detail": "..."}`. Money is always in **paise** (₹1 = 100). Interact
 ## Memberships & money
 | POST | /memberships `{member_id, plan_id, start_date?, discount_paise?, note?}` | memberships:sell (+ memberships:manage for a discount) |
 | GET | /members/{id}/memberships | members:view |
-| POST | /memberships/{id}/freeze `{days, from_date?}` · /unfreeze · /cancel `{reason}` | memberships:manage |
+| POST | /memberships/{id}/freeze `{days, from_date?}` · /unfreeze · /cancel `{reason}` | memberships:manage (memberships:sell may cancel an unpaid sale) |
 | GET | /dues | payments:take |
 | POST | /payments `{membership_id, method: cash/upi/card, amount_paise, note?}` | payments:take (part payments OK) |
 | GET | /payments `?member_id` | payments:view |
@@ -49,6 +50,10 @@ Errors: `{"detail": "..."}`. Money is always in **paise** (₹1 = 100). Interact
 | POST | /payments/razorpay/verify `{razorpay_order_id, razorpay_payment_id, razorpay_signature}` | logged in |
 | POST | /memberships/{id}/pay-link · /members/{id}/renew-link?plan_id= | memberships:sell |
 | GET | /me/memberships · /me/payments | the member |
+| GET | /memberships/{id}/upi `?amount_paise` | payments:take, or the owning member — `upi://pay` URI for a button or QR |
+| POST | /me/memberships/{id}/upi-claim `{amount_paise?, reference?}` | the member — "I've paid by UPI" (needs staff confirmation) |
+| GET | /payments/upi-pending | payments:take |
+| POST | /payments/{id}/confirm · /payments/{id}/reject `{reason}` | payments:take |
 
 Public (no login): `GET /pay/{token}` (payment page), `POST /api/pay/{token}/order`,
 `POST /api/pay/{token}/verify`, `POST /api/webhooks/razorpay/{gym_code}` (HMAC-signed),

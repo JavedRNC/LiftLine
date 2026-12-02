@@ -3,6 +3,7 @@ Each is protected by something other than a login: a signed link, an HMAC signat
 """
 import hmac
 import json
+import secrets
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from fastapi.responses import HTMLResponse
@@ -78,9 +79,18 @@ def pay_page(token: str, db: Session = Depends(get_db)):
         period = f"{plan.duration_days} days"
         payable = plan.active and member.active
         msg = "This plan is no longer available. Please contact the gym."
+    if payable and not rzp.online_enabled(gym):
+        payable, msg = False, "Online payment is not available. Please pay at the gym's front desk."
+    nonce = secrets.token_urlsafe(16)
+    csp = ("default-src 'self'; "
+           f"script-src 'nonce-{nonce}' https://checkout.razorpay.com https://*.razorpay.com; "
+           "style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; "
+           "connect-src 'self' https://*.razorpay.com; frame-src https://*.razorpay.com; "
+           "base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
     return HTMLResponse(paylinks.render_page(
         token, gym_name=gym.name, member_name=member.name, plan_name=plan.name,
-        amount_paise=amount, period=period, payable=payable, message=msg), headers=NO_STORE)
+        amount_paise=amount, period=period, payable=payable, message=msg, nonce=nonce),
+        headers={**NO_STORE, "Content-Security-Policy": csp, "X-Content-Type-Options": "nosniff"})
 
 
 @api.post("/pay/{token}/order", response_model=RazorpayOrderOut)
@@ -100,11 +110,15 @@ def pay_verify(token: str, body: RazorpayVerifyIn, request: Request, db: Session
                                          body.razorpay_payment_id, body.razorpay_signature, request)
 
 
+async def raw_body(request: Request) -> bytes:
+    """Read the raw body asynchronously so the endpoint itself can stay sync (threadpool)."""
+    return await request.body()
+
+
 @api.post("/webhooks/razorpay/{gym_code}")
-async def razorpay_webhook(gym_code: str, request: Request,
-                           x_razorpay_signature: str | None = Header(default=None),
-                           db: Session = Depends(get_db)):
-    body = await request.body()
+def razorpay_webhook(gym_code: str, body: bytes = Depends(raw_body),
+                     x_razorpay_signature: str | None = Header(default=None),
+                     db: Session = Depends(get_db)):
     gym = db.scalar(select(Gym).where(Gym.code == gym_code))
     if gym is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Unknown gym")

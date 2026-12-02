@@ -8,6 +8,7 @@ Tokens are JWTs with typ=pay|renew and NO password stamp, so they can never be u
 tokens; the auth decoder requires `ps` and these tokens never carry it.
 """
 import html
+import json
 from datetime import datetime, timedelta, timezone
 
 import jwt
@@ -55,7 +56,8 @@ def rupees(paise: int) -> str:
 
 
 def render_page(token: str, *, gym_name: str, member_name: str, plan_name: str,
-                amount_paise: int, period: str, payable: bool, message: str = "") -> str:
+                amount_paise: int, period: str, payable: bool, message: str = "",
+                nonce: str = "") -> str:
     e = html.escape
     button = (f'<button id="pay">Pay {e(rupees(amount_paise))}</button>' if payable
               else f'<p class="muted">{e(message or "Nothing to pay right now.")}</p>')
@@ -83,9 +85,9 @@ def render_page(token: str, *, gym_name: str, member_name: str, plan_name: str,
  {button}<div id="msg"></div>
  <p class="muted" style="margin-top:18px;text-align:center">Secure payment by Razorpay · LiftLine</p>
 </div>
-<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-<script>
-const T = {token!r};
+<script nonce="{nonce}" src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script nonce="{nonce}">
+const T = {json.dumps(token)};
 const msg = t => document.getElementById('msg').textContent = t;
 const btn = document.getElementById('pay');
 if (btn) btn.onclick = async () => {{

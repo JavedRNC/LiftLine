@@ -8,19 +8,21 @@ import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { daysLeft, memberQr, niceDate, rupees } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
-import type { MemberDetail, Membership, PayLink, Plan } from '@/lib/types';
+import type { MemberDetail, Membership, PayLink, Payment, Plan } from '@/lib/types';
+import { MemberUpiPay } from '@/components/upi';
 
 export default function MemberHome() {
   const { gym, gymCode } = useAuth();
   const { t } = useI18n();
   const [err, setErr] = useState<string | null>(null);
   const [data, error, reload] = useLoad(async () => {
-    const [me, plans, history] = await Promise.all([
+    const [me, plans, history, payments] = await Promise.all([
       api.get<MemberDetail>('/members/me'),
       api.get<Plan[]>('/plans'),
       api.get<Membership[]>('/me/memberships'),
+      api.get<Payment[]>('/me/payments'),
     ]);
-    return { me, plans, history };
+    return { me, plans, history, payments };
   });
 
   const openPay = async (path: string) => {
@@ -35,12 +37,15 @@ export default function MemberHome() {
   };
 
   if (!data) return <Screen>{error ? <ErrorText error={error} /> : <Loading />}</Screen>;
-  const { me, plans, history } = data;
+  const { me, plans, history, payments } = data;
   const cur = me.current_membership;
   const owing = history.find((m) => m.balance_paise > 0 && ['pending_payment', 'active', 'frozen'].includes(m.status));
   const planName = (id: number) => plans.find((p) => p.id === id)?.name ?? 'Plan';
   const left = cur ? daysLeft(cur.end_date) : 0;
   const online = !!gym?.online_payments;
+  const upiWaiting = !!owing && payments.some(
+    (p) => p.membership_id === owing.id && p.method === 'upi' && p.status === 'created',
+  );
 
   return (
     <Screen onRefresh={reload}>
@@ -70,10 +75,16 @@ export default function MemberHome() {
         <Card style={{ borderLeftWidth: 4, borderLeftColor: C.warn }}>
           <Muted>{t('balanceDue')}</Muted>
           <Text style={{ fontSize: 24, fontWeight: '800', color: C.text }}>{rupees(owing.balance_paise)}</Text>
-          {online ? (
-            <Button title={t('payNow')} onPress={() => openPay(`/me/memberships/${owing.id}/pay-link`)} />
+          {upiWaiting ? (
+            <Text style={{ color: C.info, fontWeight: '700', marginTop: 6 }}>{t('upiWaiting')}</Text>
           ) : (
-            <Muted>{t('payAtDesk')}</Muted>
+            <>
+              {online ? (
+                <Button title={t('payNow')} onPress={() => openPay(`/me/memberships/${owing.id}/pay-link`)} />
+              ) : null}
+              {gym?.upi_payments ? <MemberUpiPay membershipId={owing.id} onClaimed={reload} /> : null}
+              {!online && !gym?.upi_payments ? <Muted>{t('payAtDesk')}</Muted> : null}
+            </>
           )}
         </Card>
       ) : null}
