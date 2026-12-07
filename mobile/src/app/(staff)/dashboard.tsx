@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Text } from 'react-native';
 
-import { Button, C, Card, ErrorText, H1, H2, Loading, Muted, Row, Screen, Stat, useLoad } from '@/components/ui';
+import { Button, Card, ErrorText, H1, H2, Loading, Muted, Row, Screen, Stat, useLoad, useTheme } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { rupees } from '@/lib/format';
@@ -9,6 +9,7 @@ import { useI18n } from '@/lib/i18n';
 import type { CheckIn, Dashboard, UpiPending } from '@/lib/types';
 
 export default function DashboardScreen() {
+  const { C } = useTheme();
   const { gym, can } = useAuth();
   const { t } = useI18n();
   const [d, error, reload] = useLoad(async () => {

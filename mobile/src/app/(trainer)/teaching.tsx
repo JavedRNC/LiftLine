@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Pressable, Text } from 'react-native';
 
-import { Badge, C, Card, Empty, ErrorText, H1, Loading, Muted, Row, Screen, useLoad } from '@/components/ui';
+import { Badge, Card, Empty, ErrorText, H1, Loading, Muted, Row, Screen, useLoad, useTheme } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { niceDateTime } from '@/lib/format';
@@ -9,6 +9,7 @@ import { useI18n } from '@/lib/i18n';
 import type { ClassItem } from '@/lib/types';
 
 export default function Teaching() {
+  const { C } = useTheme();
   const { t } = useI18n();
   const { me } = useAuth();
   const router = useRouter();

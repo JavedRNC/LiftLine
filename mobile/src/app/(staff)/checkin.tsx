@@ -2,7 +2,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useRef, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
-import { Button, C, Card, ErrorText, H1, Muted, Screen, s } from '@/components/ui';
+import { Button, Card, ErrorText, H1, Muted, Screen, useTheme } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import type { Member, Page } from '@/lib/types';
@@ -10,6 +10,7 @@ import type { Member, Page } from '@/lib/types';
 type Result = { ok: boolean; text: string };
 
 export default function CheckInScreen() {
+  const { C, s } = useTheme();
   const { t } = useI18n();
   const [perm, requestPerm] = useCameraPermissions();
   const [scanning, setScanning] = useState(false);
@@ -55,7 +56,7 @@ export default function CheckInScreen() {
     <Screen>
       <H1>{t('checkIn')}</H1>
       {result ? (
-        <Card style={{ backgroundColor: result.ok ? '#ECFDF5' : '#FEF2F2' }}>
+        <Card style={{ backgroundColor: result.ok ? C.okSoft : C.badSoft }}>
           <Text style={{ fontSize: 18, fontWeight: '800', color: result.ok ? C.ok : C.bad }}>
             {result.ok ? '✓ ' : '✕ '}
             {result.text}

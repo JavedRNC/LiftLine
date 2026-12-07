@@ -2,13 +2,14 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Text } from 'react-native';
 
-import { Button, C, Card, ErrorText, H1, Muted } from '@/components/ui';
+import { Button, Card, ErrorText, H1, H2, Muted, ThemePicker, useTheme } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 
 /** Name, language switch, staff self check-in/out and logout. */
 export function AccountCard() {
+  const { C } = useTheme();
   const { me, gym, logout } = useAuth();
   const { t, toggle } = useI18n();
   const router = useRouter();
@@ -41,6 +42,10 @@ export function AccountCard() {
           <ErrorText error={err} />
         </Card>
       ) : null}
+      <Card>
+        <H2>{t('theme')}</H2>
+        <ThemePicker resetLabel={t('gymDefault')} />
+      </Card>
       <Button title={t('language')} kind="secondary" onPress={toggle} />
       <Button
         title={t('logout')}

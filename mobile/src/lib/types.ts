@@ -29,6 +29,7 @@ export interface Gym {
   online_payments: boolean;
   upi_id: string | null;
   upi_payments: boolean;
+  branding?: { primary_color?: string; accent_color?: string; theme?: string };
 }
 
 export interface Plan {

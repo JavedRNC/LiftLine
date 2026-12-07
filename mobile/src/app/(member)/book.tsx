@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { Text } from 'react-native';
 
-import { Badge, Button, C, Card, Empty, ErrorText, H1, Loading, Muted, Row, Screen, useLoad } from '@/components/ui';
+import { Badge, Button, Card, Empty, ErrorText, H1, Loading, Muted, Row, Screen, useLoad, useTheme } from '@/components/ui';
 import { api } from '@/lib/api';
 import { niceDateTime } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import type { ClassItem } from '@/lib/types';
 
 export default function BookClasses() {
+  const { C } = useTheme();
   const { t } = useI18n();
   const [err, setErr] = useState<string | null>(null);
   const [classes, error, reload] = useLoad(() => api.get<ClassItem[]>('/classes'));

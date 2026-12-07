@@ -4,7 +4,7 @@ import { Image, Platform, Share, Text, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { captureRef } from 'react-native-view-shot';
 
-import { Badge, Button, C, Card, ErrorText, H2, Muted, Row } from '@/components/ui';
+import { Badge, Button, Card, ErrorText, H2, Muted, Row, useTheme } from '@/components/ui';
 import { api } from '@/lib/api';
 import { niceDate } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
@@ -19,11 +19,13 @@ const initials = (name: string) =>
 
 /** Digital member ID card. The QR rotates daily (old screenshots stop working). */
 export function IdCard({ card }: { card: CardData }) {
+  const { C } = useTheme();
   const { t } = useI18n();
   const ref = useRef<ComponentRef<typeof View>>(null);
   const [err, setErr] = useState<string | null>(null);
   const brand = card.branding.primary_color ?? C.brand;
   const live = card.status === 'active' || card.status === 'frozen';
+  const headFg = !live || card.branding.primary_color ? '#FFF' : C.onBrand;
 
   const share = async () => {
     setErr(null);
@@ -37,13 +39,13 @@ export function IdCard({ card }: { card: CardData }) {
 
   return (
     <>
-      <View ref={ref} collapsable={false} style={{ borderRadius: 18, overflow: 'hidden', backgroundColor: '#FFF', marginBottom: 8, borderWidth: 1, borderColor: C.line }}>
-        <View style={{ backgroundColor: live ? brand : C.bad, paddingVertical: 12, paddingHorizontal: 16 }}>
+      <View ref={ref} collapsable={false} style={{ borderRadius: 18, overflow: 'hidden', backgroundColor: '#FFF', marginBottom: 8, borderWidth: C.dark ? 0 : 1, borderColor: C.line }}>
+        <View style={{ backgroundColor: live ? brand : '#DC2626', paddingVertical: 12, paddingHorizontal: 16 }}>
           <Row style={{ justifyContent: 'space-between' }}>
-            <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 17, flex: 1 }} numberOfLines={1}>
+            <Text style={{ color: headFg, fontWeight: '900', fontSize: 17, flex: 1 }} numberOfLines={1}>
               {card.gym_name}
             </Text>
-            <Text style={{ color: '#FFF', fontWeight: '800' }}>{live ? card.member_no : t('expiredCard')}</Text>
+            <Text style={{ color: headFg, fontWeight: '800' }}>{live ? card.member_no : t('expiredCard')}</Text>
           </Row>
         </View>
         <Row style={{ padding: 16, gap: 14, alignItems: 'flex-start' }}>
@@ -51,22 +53,22 @@ export function IdCard({ card }: { card: CardData }) {
             {card.photo_url ? (
               <Image source={{ uri: card.photo_url }} style={{ width: 64, height: 64, borderRadius: 32, marginBottom: 8 }} />
             ) : (
-              <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: '#FFF4ED', alignItems: 'center', justifyContent: 'center', marginBottom: 8 }}>
+              <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: `${brand}1F`, alignItems: 'center', justifyContent: 'center', marginBottom: 8 }}>
                 <Text style={{ fontSize: 22, fontWeight: '900', color: brand }}>{initials(card.name)}</Text>
               </View>
             )}
-            <Text style={{ fontSize: 18, fontWeight: '800', color: C.text }}>{card.name}</Text>
-            <Muted>{card.plan_name ?? '-'}</Muted>
-            <Muted>
+            <Text style={{ fontSize: 18, fontWeight: '800', color: '#111827' }}>{card.name}</Text>
+            <Text style={{ color: '#6B7280' }}>{card.plan_name ?? '-'}</Text>
+            <Text style={{ color: '#6B7280' }}>
               {t('validTill')} {niceDate(card.valid_till)}
-            </Muted>
-            <View style={{ marginTop: 6 }}>
-              <Badge status={card.status} />
+            </Text>
+            <View style={{ marginTop: 6, alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: live ? '#DCFCE7' : '#FEE2E2' }}>
+              <Text style={{ color: live ? '#15803D' : '#B91C1C', fontSize: 12, fontWeight: '800', textTransform: 'capitalize' }}>{card.status}</Text>
             </View>
           </View>
           <View style={{ alignItems: 'center' }}>
             <QRCode value={card.qr} size={120} />
-            <Text style={{ fontSize: 10, color: C.muted, marginTop: 4 }}>{t('qrToday')}</Text>
+            <Text style={{ fontSize: 10, color: '#6B7280', marginTop: 4 }}>{t('qrToday')}</Text>
           </View>
         </Row>
       </View>
@@ -77,6 +79,7 @@ export function IdCard({ card }: { card: CardData }) {
 }
 
 export function StreakChip({ stats }: { stats: Stats }) {
+  const { C } = useTheme();
   const { t } = useI18n();
   if (!stats.current_streak) return null;
   return (
@@ -92,6 +95,7 @@ const BADGE_ICON: Record<string, string> = {
 };
 
 export function StatsCard({ stats }: { stats: Stats }) {
+  const { C } = useTheme();
   const { t } = useI18n();
   const nb = stats.next_badge;
   return (
@@ -114,7 +118,7 @@ export function StatsCard({ stats }: { stats: Stats }) {
           <H2>{t('badges')}</H2>
           <Row style={{ flexWrap: 'wrap', gap: 8 }}>
             {stats.badges.map((b) => (
-              <View key={b.key} style={{ backgroundColor: '#FFF4ED', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 }}>
+              <View key={b.key} style={{ backgroundColor: C.brandSoft, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 }}>
                 <Text style={{ color: C.text, fontWeight: '700' }}>
                   {BADGE_ICON[b.key] ?? '🏅'} {b.title}
                 </Text>
@@ -138,6 +142,7 @@ export function StatsCard({ stats }: { stats: Stats }) {
 }
 
 export function ReferralCard({ r }: { r: Referral }) {
+  const { C } = useTheme();
   const { t } = useI18n();
   if (!r.code) return null;
   return (
@@ -159,6 +164,7 @@ export function ReferralCard({ r }: { r: Referral }) {
 
 /** PT package summary; `onMark` shows the "mark session" button (trainer / desk). */
 export function PTCard({ sub, onMark, onChanged }: { sub: PTSub; onMark?: boolean; onChanged?: () => void }) {
+  const { C } = useTheme();
   const { t } = useI18n();
   const [err, setErr] = useState<string | null>(null);
   const mark = async () => {

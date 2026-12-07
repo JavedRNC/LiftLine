@@ -30,7 +30,7 @@ function Cards() {
   }, [ready, me, router]);
 
   return (
-    <div className="p-6">
+    <div className="min-h-screen bg-page p-6 text-ink" data-theme="paper">
       <style>{`
         @page { size: A4; margin: 10mm; }
         @media print { .no-print { display: none !important; } body { background: #fff; } }

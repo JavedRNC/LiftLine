@@ -2,13 +2,14 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, TextInput } from 'react-native';
 
-import { Button, C, Card, Empty, ErrorText, H1, Loading, Muted, Row, Screen, s, useLoad } from '@/components/ui';
+import { Button, Card, Empty, ErrorText, H1, Loading, Muted, Row, Screen, useLoad, useTheme } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import type { Member, Page } from '@/lib/types';
 
 export default function Members() {
+  const { C, s } = useTheme();
   const { t } = useI18n();
   const { can } = useAuth();
   const router = useRouter();

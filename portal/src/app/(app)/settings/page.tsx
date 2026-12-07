@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Alert, Button, Card, Input, Loading, PageTitle, useAction } from "@/components/ui";
 import { api, API_URL } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { isThemeId, ThemeSwatches } from "@/lib/theme";
 import type { GymSettings } from "@/lib/types";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -63,6 +64,17 @@ function SettingsForm({ gym, onSaved }: { gym: GymSettings; onSaved: () => Promi
       <p className="mb-4 text-sm text-gray-500">
         Gym code <b>{gym.code}</b> · plan <b>{gym.saas_plan ?? "-"}</b> · timezone {gym.timezone}
       </p>
+
+      <Card title="Look & feel">
+        <p className="mb-3 text-sm text-gray-500">
+          Default theme for everyone in your gym — the member app, trainers and this portal. Each person can still pick their own
+          theme on their phone (Profile → Theme) or here in the sidebar.
+        </p>
+        <ThemeSwatches
+          value={isThemeId(gym.branding?.theme) ? gym.branding.theme : "blaze"}
+          onChange={(id) => save({ branding: { theme: id } }, "Gym theme saved")}
+        />
+      </Card>
 
       <Card title="Gym details & GST">
         <div className="grid gap-3 md:grid-cols-2">
@@ -172,7 +184,7 @@ function SettingsForm({ gym, onSaved }: { gym: GymSettings; onSaved: () => Promi
         </Button>
       </Card>
 
-      <details className="mb-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5" open={gym.razorpay_configured}>
+      <details className="mb-4 rounded-card bg-surface p-5 shadow-sm ring-1 ring-line" open={gym.razorpay_configured}>
         <summary className="cursor-pointer text-lg font-bold">
           Online payments (Razorpay) — optional{gym.razorpay_configured ? "" : ", not set up"}
         </summary>

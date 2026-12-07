@@ -28,7 +28,7 @@ export default function ChangePasswordPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center p-4">
-      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-8 shadow-sm ring-1 ring-black/5">
+      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-card bg-surface p-8 shadow-sm ring-1 ring-line">
         <h1 className="text-xl font-bold">Set a new password</h1>
         <p className="text-sm text-gray-500">Choose your own password before continuing.</p>
         <Input label="Current / temporary password" type="password" value={current} onChange={(e) => setCurrent(e.target.value)} required />

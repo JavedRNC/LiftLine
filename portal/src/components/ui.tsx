@@ -8,7 +8,7 @@ export function cx(...c: (string | false | null | undefined)[]) {
 export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-2xl font-extrabold">{title}</h1>
+      <h1 className="text-3xl font-black tracking-tight">{title}</h1>
       <div className="flex flex-wrap gap-2">{children}</div>
     </div>
   );
@@ -16,7 +16,7 @@ export function PageTitle({ title, children }: { title: string; children?: React
 
 export function Card({ children, className, title }: { children: ReactNode; className?: string; title?: string }) {
   return (
-    <section className={cx("mb-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5", className)}>
+    <section className={cx("mb-4 rounded-card bg-surface p-5 shadow-sm ring-1 ring-line", className)}>
       {title ? <h2 className="mb-3 text-lg font-bold">{title}</h2> : null}
       {children}
     </section>
@@ -32,8 +32,8 @@ type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 export function Button({ kind = "primary", small, className, onClick, children, disabled, type = "button", ...rest }: BtnProps) {
   const [busy, setBusy] = useState(false);
   const styles = {
-    primary: "bg-brand text-white hover:bg-brand-dark",
-    secondary: "bg-white text-gray-800 ring-1 ring-gray-300 hover:bg-gray-50",
+    primary: "bg-brand text-on-brand hover:bg-brand-dark",
+    secondary: "bg-surface text-gray-800 ring-1 ring-gray-300 hover:bg-gray-50",
     danger: "bg-red-600 text-white hover:bg-red-700",
     ok: "bg-green-600 text-white hover:bg-green-700",
   }[kind];
@@ -70,7 +70,7 @@ export function Input({ label, className, ...props }: InputHTMLAttributes<HTMLIn
     <label className={cx("block text-sm", className)}>
       {label ? <span className="mb-1 block font-semibold text-gray-600">{label}</span> : null}
       <input
-        className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+        className="w-full rounded-lg border border-gray-300 bg-surface px-3 py-2 text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
         {...props}
       />
     </label>
@@ -81,7 +81,7 @@ export function Select({ label, children, className, ...props }: SelectHTMLAttri
   return (
     <label className={cx("block text-sm", className)}>
       {label ? <span className="mb-1 block font-semibold text-gray-600">{label}</span> : null}
-      <select className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base" {...props}>
+      <select className="w-full rounded-lg border border-gray-300 bg-surface px-3 py-2 text-base" {...props}>
         {children}
       </select>
     </label>
@@ -122,16 +122,17 @@ export function Badge({ status, label }: { status: string; label?: string }) {
 
 export function Stat({ label, value, tone }: { label: string; value: ReactNode; tone?: "warn" }) {
   return (
-    <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5">
-      <div className={cx("text-2xl font-extrabold", tone === "warn" && "text-amber-600")}>{value}</div>
-      <div className="text-sm text-gray-500">{label}</div>
+    <div className="relative overflow-hidden rounded-card bg-surface p-5 pl-6 shadow-sm ring-1 ring-line">
+      <span className={cx("absolute inset-y-0 left-0 w-1", tone === "warn" ? "bg-amber-600" : "bg-brand")} />
+      <div className={cx("text-3xl font-black tracking-tight", tone === "warn" && "text-amber-600")}>{value}</div>
+      <div className="mt-0.5 text-sm font-medium text-gray-500">{label}</div>
     </div>
   );
 }
 
 export function Table({ head, children, empty }: { head: string[]; children: ReactNode; empty?: boolean }) {
   return (
-    <div className="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
+    <div className="overflow-x-auto rounded-card bg-surface shadow-sm ring-1 ring-line">
       <table className="w-full text-left text-sm">
         <thead className="bg-gray-50 text-gray-500">
           <tr>
@@ -167,7 +168,7 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6" onClick={(e) => e.stopPropagation()}>
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-card bg-surface p-6" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-bold">{title}</h2>
           <button onClick={onClose} className="text-2xl leading-none text-gray-400" aria-label="Close">

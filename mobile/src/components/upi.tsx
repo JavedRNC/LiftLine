@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Linking, Text, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
-import { Button, C, ErrorText, Field, Muted } from '@/components/ui';
+import { Button, ErrorText, Field, Muted, useTheme } from '@/components/ui';
 import { api } from '@/lib/api';
 import { rupees } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
@@ -10,6 +10,7 @@ import type { UpiRequest } from '@/lib/types';
 
 /** Member: open their UPI app with the amount filled in, then report "I've paid" for staff to confirm. */
 export function MemberUpiPay({ membershipId, onClaimed }: { membershipId: number; onClaimed: () => void }) {
+  const { C } = useTheme();
   const { t } = useI18n();
   const [req, setReq] = useState<UpiRequest | null>(null);
   const [noApp, setNoApp] = useState(false);
@@ -66,6 +67,7 @@ export function MemberUpiPay({ membershipId, onClaimed }: { membershipId: number
 
 /** Staff: QR the member scans at the desk. */
 export function DeskUpiQr({ membershipId, amountPaise }: { membershipId: number; amountPaise?: number | null }) {
+  const { C } = useTheme();
   const [req, setReq] = useState<UpiRequest | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const { t } = useI18n();

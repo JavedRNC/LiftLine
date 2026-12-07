@@ -3,13 +3,14 @@ import { Pressable, Text } from 'react-native';
 
 import { AccountCard } from '@/components/account';
 import { ReferralCard } from '@/components/engage';
-import { Badge, C, Card, H2, Muted, Row, Screen, useLoad } from '@/components/ui';
+import { Badge, Card, H2, Muted, Row, Screen, useLoad, useTheme } from '@/components/ui';
 import { api } from '@/lib/api';
 import { niceDate, rupees } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import type { Payment, Referral } from '@/lib/types';
 
 export default function MemberProfile() {
+  const { C } = useTheme();
   const { t } = useI18n();
   const router = useRouter();
   const [payments, , reload] = useLoad(() => api.get<Payment[]>('/me/payments'));

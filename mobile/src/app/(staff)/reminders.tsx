@@ -1,6 +1,6 @@
 import { Linking, Text } from 'react-native';
 
-import { Badge, Button, C, Card, Empty, ErrorText, H1, Loading, Muted, Row, Screen, useLoad } from '@/components/ui';
+import { Badge, Button, Card, Empty, ErrorText, H1, Loading, Muted, Row, Screen, useLoad, useTheme } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import type { Reminder } from '@/lib/types';
@@ -13,6 +13,7 @@ const KIND: Record<string, string> = {
 };
 
 export default function Reminders() {
+  const { C } = useTheme();
   const { t } = useI18n();
   const [rows, error, reload] = useLoad(() => api.get<Reminder[]>('/reminders/pending'));
 

@@ -374,6 +374,8 @@ class Branding(BaseModel):
     model_config = ConfigDict(extra="forbid")
     primary_color: str | None = Field(default=None, pattern=r"^#[0-9a-fA-F]{6}$")
     accent_color: str | None = Field(default=None, pattern=r"^#[0-9a-fA-F]{6}$")
+    # default look for everyone in the gym; each person can still pick their own on their device
+    theme: Literal["blaze", "midnight", "iron", "royal", "ocean", "forest", "rose"] | None = None
 
 
 class GymSettingsIn(BaseModel):

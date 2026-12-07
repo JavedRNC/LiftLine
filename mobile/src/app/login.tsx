@@ -2,11 +2,12 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, Text, View } from 'react-native';
 
-import { Button, C, ErrorText, Field, H1, Muted, Screen } from '@/components/ui';
+import { Button, ErrorText, Field, H1, Muted, Screen, useTheme } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 
 export default function Login() {
+  const { C } = useTheme();
   const { login, gymCode: savedCode, me } = useAuth();
   const { t, toggle } = useI18n();
   const router = useRouter();

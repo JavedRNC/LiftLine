@@ -2,13 +2,14 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text } from 'react-native';
 
-import { Badge, Button, C, Card, ErrorText, H1, Loading, Muted, Row, Screen, useLoad } from '@/components/ui';
+import { Badge, Button, Card, ErrorText, H1, Loading, Muted, Row, Screen, useLoad, useTheme } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import type { Booking } from '@/lib/types';
 
 /** Roster + attendance for staff and the class's trainer. */
 export default function ClassRoster() {
+  const { C } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useI18n();
   const [present, setPresent] = useState<Set<number>>(new Set());

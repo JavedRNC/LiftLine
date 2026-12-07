@@ -3,13 +3,14 @@ import { Text } from 'react-native';
 
 import { StatsCard } from '@/components/engage';
 import { WeightBars } from '@/components/programs';
-import { Button, C, Card, ErrorText, Field, H1, H2, Loading, Muted, Screen, useLoad } from '@/components/ui';
+import { Button, Card, ErrorText, Field, H1, H2, Loading, Muted, Screen, useLoad, useTheme } from '@/components/ui';
 import { api } from '@/lib/api';
 import { niceDate } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import type { Measurement, Stats } from '@/lib/types';
 
 export default function Progress() {
+  const { C } = useTheme();
   const { t } = useI18n();
   const [weight, setWeight] = useState('');
   const [height, setHeight] = useState('');

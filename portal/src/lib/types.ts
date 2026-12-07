@@ -229,7 +229,7 @@ export interface GymSettings {
   currency: string;
   gstin: string | null;
   gst_rate_bp: number;
-  branding: Record<string, unknown>;
+  branding: { primary_color?: string; accent_color?: string; theme?: string | null };
   settings: Record<string, unknown>;
   razorpay_key_id: string | null;
   razorpay_configured: boolean;

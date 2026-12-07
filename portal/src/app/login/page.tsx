@@ -43,7 +43,7 @@ export default function LoginPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center p-4">
-      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-8 shadow-sm ring-1 ring-black/5">
+      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-card bg-surface p-8 shadow-sm ring-1 ring-line">
         <div>
           <div className="text-3xl font-black text-brand">LiftLine</div>
           <p className="text-gray-500">Gym admin portal</p>

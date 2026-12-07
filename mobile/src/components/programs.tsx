@@ -1,9 +1,10 @@
 import { Text, View } from 'react-native';
 
-import { C, Card, H2, Muted, Row } from '@/components/ui';
+import { Card, H2, Muted, Row, useTheme } from '@/components/ui';
 import type { DietPlan, Measurement, WorkoutPlan } from '@/lib/types';
 
 export function WorkoutView({ plan }: { plan: WorkoutPlan }) {
+  const { C } = useTheme();
   const days = [...new Set(plan.items.map((i) => i.day))];
   return (
     <Card>
@@ -27,6 +28,7 @@ export function WorkoutView({ plan }: { plan: WorkoutPlan }) {
 }
 
 export function DietView({ plan }: { plan: DietPlan }) {
+  const { C } = useTheme();
   return (
     <Card>
       <H2>{plan.title}</H2>
@@ -45,6 +47,7 @@ export function DietView({ plan }: { plan: DietPlan }) {
 
 /** Tiny bar chart of weight over time (no chart library needed). */
 export function WeightBars({ data }: { data: Measurement[] }) {
+  const { C } = useTheme();
   const pts = data.filter((m) => m.weight_kg != null).slice(-10);
   if (pts.length < 2) return null;
   const ws = pts.map((m) => m.weight_kg as number);

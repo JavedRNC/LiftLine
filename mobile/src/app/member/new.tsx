@@ -2,12 +2,13 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Text } from 'react-native';
 
-import { Button, C, Card, Chips, ErrorText, Field, H2, Muted, Screen } from '@/components/ui';
+import { Button, Card, Chips, ErrorText, Field, H2, Muted, Screen, useTheme } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import type { MemberCreated } from '@/lib/types';
 
 export default function NewMember() {
+  const { C } = useTheme();
   const { t } = useI18n();
   const router = useRouter();
   const [name, setName] = useState('');

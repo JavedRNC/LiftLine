@@ -2,7 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Share, Text } from 'react-native';
 
-import { Badge, Button, C, Card, Chips, ErrorText, Field, H1, H2, Loading, Muted, Row, Screen, useLoad } from '@/components/ui';
+import { Badge, Button, Card, Chips, ErrorText, Field, H1, H2, Loading, Muted, Row, Screen, useLoad, useTheme } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { daysLeft, niceDate, rupees, toPaise } from '@/lib/format';
@@ -14,6 +14,7 @@ import { DeskUpiQr } from '@/components/upi';
 type Method = 'cash' | 'upi' | 'card';
 
 export default function MemberScreen() {
+  const { C } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useI18n();
   const { can, gym } = useAuth();

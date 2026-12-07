@@ -441,7 +441,7 @@ function CardSection({ memberId, run }: { memberId: number; run: Run }) {
           <p>The member&apos;s app shows a card with a QR that changes daily. A printed card has its own QR, which works until reissued.</p>
           <div className="flex flex-wrap gap-2">
             <Button kind="secondary" onClick={async () => setCard((await api.post<CardData[]>("/cards", { member_ids: [memberId] }))[0])}>Preview</Button>
-            <a className="rounded-lg bg-brand px-4 py-2 font-semibold text-white" href={`/cards/?ids=${memberId}`} target="_blank" rel="noopener">Print card</a>
+            <a className="rounded-lg bg-brand px-4 py-2 font-semibold text-on-brand" href={`/cards/?ids=${memberId}`} target="_blank" rel="noopener">Print card</a>
             <Button kind="danger" onClick={() => {
               if (confirm("Reissue this card? The old printed card stops working immediately.")) {
                 return run(async () => setCard(await api.post<CardData>(`/members/${memberId}/card/reissue`)), "Card reissued — print the new one");

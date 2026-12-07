@@ -112,7 +112,7 @@ function PTPackages() {
       <h2 className="mb-3 text-xl font-extrabold">Personal training packages</h2>
       <Alert error={error ?? act.error} ok={act.ok} />
       <form
-        className="mb-4 flex flex-wrap items-end gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5"
+        className="mb-4 flex flex-wrap items-end gap-3 rounded-card bg-surface p-4 shadow-sm ring-1 ring-line"
         onSubmit={(e) => {
           e.preventDefault();
           act.run(async () => {

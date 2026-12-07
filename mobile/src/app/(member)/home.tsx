@@ -2,7 +2,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { Badge, Button, C, Card, ErrorText, H1, H2, Loading, Muted, Row, Screen, useLoad } from '@/components/ui';
+import { Badge, Button, Card, ErrorText, H1, H2, Loading, Muted, Row, Screen, useLoad, useTheme } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { daysLeft, niceDate, rupees } from '@/lib/format';
@@ -12,6 +12,7 @@ import { IdCard, StreakChip } from '@/components/engage';
 import { MemberUpiPay } from '@/components/upi';
 
 export default function MemberHome() {
+  const { C } = useTheme();
   const { gym } = useAuth();
   const { t } = useI18n();
   const [err, setErr] = useState<string | null>(null);

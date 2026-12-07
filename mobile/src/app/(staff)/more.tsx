@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, Text } from 'react-native';
 
 import { AccountCard } from '@/components/account';
-import { Badge, C, Card, H2, Muted, Row, Screen, useLoad } from '@/components/ui';
+import { Badge, Card, H2, Muted, Row, Screen, useLoad, useTheme } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { niceDateTime } from '@/lib/format';
@@ -10,6 +10,7 @@ import { useI18n } from '@/lib/i18n';
 import type { ClassItem } from '@/lib/types';
 
 export default function More() {
+  const { C } = useTheme();
   const { t } = useI18n();
   const { gym } = useAuth();
   const router = useRouter();

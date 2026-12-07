@@ -5,6 +5,7 @@ import { ReactNode, useEffect, useState } from "react";
 
 import { cx, Loading } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
+import { ThemeSwatches, useThemeChoice } from "@/lib/theme";
 
 type Item = { href: string; label: string; perm?: string; module?: string; roles?: string[] };
 
@@ -30,6 +31,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const path = usePathname();
   const [open, setOpen] = useState(false);
+  const [theme, setTheme] = useThemeChoice();
 
   useEffect(() => {
     if (!ready) return;
@@ -44,10 +46,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen md:flex">
-      <aside className={cx("bg-[#1d2433] text-gray-200 md:block md:w-60 md:shrink-0", open ? "block" : "hidden")}>
+      <aside className={cx("bg-sidebar text-sidebar-ink md:sticky md:top-0 md:block md:h-screen md:w-60 md:shrink-0 md:overflow-y-auto", open ? "block" : "hidden")}>
         <div className="px-5 py-5">
           <div className="text-xl font-black text-brand">LiftLine</div>
-          <div className="truncate text-sm text-gray-400">{gym?.name ?? "Platform admin"}</div>
+          <div className="truncate text-sm opacity-70">{gym?.name ?? "Platform admin"}</div>
         </div>
         <nav className="space-y-0.5 px-2 pb-6">
           {items.map((i) => (
@@ -55,17 +57,29 @@ export default function AppLayout({ children }: { children: ReactNode }) {
               key={i.href}
               href={i.href}
               onClick={() => setOpen(false)}
-              className={cx("block rounded-lg px-3 py-2 text-sm font-medium hover:bg-white/10", path.startsWith(i.href.slice(0, -1)) && "bg-white/15 text-white")}>
+              className={cx(
+                "block rounded-lg px-3 py-2 text-sm font-medium transition",
+                path.startsWith(i.href.slice(0, -1)) ? "bg-brand font-semibold text-on-brand" : "hover:bg-white/10 hover:text-white",
+              )}>
               {i.label}
             </Link>
           ))}
-          <button onClick={logout} className="mt-4 block w-full rounded-lg px-3 py-2 text-left text-sm text-gray-400 hover:bg-white/10">
+          <div className="mt-6 px-3">
+            <div className="mb-2 text-xs font-semibold uppercase tracking-wide opacity-60">Theme</div>
+            <ThemeSwatches dense value={theme} onChange={setTheme} />
+            {theme ? (
+              <button onClick={() => setTheme(null)} className="mt-2 text-xs underline opacity-70 hover:opacity-100">
+                Use gym default
+              </button>
+            ) : null}
+          </div>
+          <button onClick={logout} className="mt-4 block w-full rounded-lg px-3 py-2 text-left text-sm opacity-70 hover:bg-white/10 hover:opacity-100">
             Log out ({me.name})
           </button>
         </nav>
       </aside>
       <div className="flex-1">
-        <header className="flex items-center justify-between bg-white px-4 py-3 shadow-sm md:hidden">
+        <header className="flex items-center justify-between bg-surface px-4 py-3 shadow-sm md:hidden">
           <span className="font-black text-brand">LiftLine</span>
           <button onClick={() => setOpen(!open)} className="rounded-md px-3 py-1 ring-1 ring-gray-300">
             Menu

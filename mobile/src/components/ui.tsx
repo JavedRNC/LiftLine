@@ -14,19 +14,20 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
 
-export const C = {
-  bg: '#F4F5F7',
-  card: '#FFFFFF',
-  text: '#1D2433',
-  muted: '#6B7280',
-  line: '#E5E7EB',
-  brand: '#E8590C',
-  brandDark: '#C2410C',
-  ok: '#16A34A',
-  warn: '#D97706',
-  bad: '#DC2626',
-  info: '#2563EB',
-};
+import { Palette, THEMES, ThemeId, THEME_IDS, useThemeCtx } from '@/lib/theme';
+
+const cache = new Map<string, ReturnType<typeof makeStyles>>();
+function stylesFor(C: Palette) {
+  let v = cache.get(C.id);
+  if (!v) cache.set(C.id, (v = makeStyles(C)));
+  return v;
+}
+
+/** Current palette `C`, matching styles `s`, and the theme switcher. */
+export function useTheme() {
+  const ctx = useThemeCtx();
+  return { ...ctx, s: stylesFor(ctx.C) };
+}
 
 export function Screen({
   children,
@@ -39,6 +40,7 @@ export function Screen({
   scroll?: boolean;
   edges?: ('top' | 'bottom')[];
 }) {
+  const { C, s } = useTheme();
   const [refreshing, setRefreshing] = useState(false);
   const refresh = async () => {
     if (!onRefresh) return;
@@ -55,7 +57,9 @@ export function Screen({
         <ScrollView
           contentContainerStyle={s.content}
           keyboardShouldPersistTaps="handled"
-          refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={refresh} /> : undefined}>
+          refreshControl={
+            onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={C.brand} colors={[C.brand]} /> : undefined
+          }>
           {children}
         </ScrollView>
       ) : (
@@ -66,22 +70,27 @@ export function Screen({
 }
 
 export function H1({ children }: { children: ReactNode }) {
+  const { s } = useTheme();
   return <Text style={s.h1}>{children}</Text>;
 }
 
 export function H2({ children }: { children: ReactNode }) {
+  const { s } = useTheme();
   return <Text style={s.h2}>{children}</Text>;
 }
 
 export function Muted({ children, style }: { children: ReactNode; style?: object }) {
+  const { s } = useTheme();
   return <Text style={[s.muted, style]}>{children}</Text>;
 }
 
 export function Card({ children, style }: { children: ReactNode; style?: ViewStyle }) {
+  const { s } = useTheme();
   return <View style={[s.card, style]}>{children}</View>;
 }
 
 export function Row({ children, style }: { children: ReactNode; style?: ViewStyle }) {
+  const { s } = useTheme();
   return <View style={[s.row, style]}>{children}</View>;
 }
 
@@ -98,9 +107,10 @@ export function Button({
   disabled?: boolean;
   small?: boolean;
 }) {
+  const { C, s } = useTheme();
   const [busy, setBusy] = useState(false);
-  const bg = { primary: C.brand, secondary: '#FFF', danger: C.bad, ok: C.ok }[kind];
-  const fg = kind === 'secondary' ? C.text : '#FFF';
+  const bg = { primary: C.brand, secondary: C.card, danger: C.bad, ok: C.ok }[kind];
+  const fg = kind === 'secondary' ? C.text : kind === 'primary' ? C.onBrand : C.dark ? C.bg : '#FFF';
   return (
     <Pressable
       accessibilityRole="button"
@@ -125,6 +135,7 @@ export function Button({
 }
 
 export function Field({ label, ...props }: TextInputProps & { label: string }) {
+  const { C, s } = useTheme();
   return (
     <View style={{ marginBottom: 12 }}>
       <Text style={s.label}>{label}</Text>
@@ -142,6 +153,7 @@ export function Chips<T extends string>({
   value: T;
   onChange: (v: T) => void;
 }) {
+  const { C, s } = useTheme();
   return (
     <Row style={{ flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
       {options.map((o) => (
@@ -149,58 +161,99 @@ export function Chips<T extends string>({
           key={o.value}
           onPress={() => onChange(o.value)}
           style={[s.chip, value === o.value && { backgroundColor: C.brand, borderColor: C.brand }]}>
-          <Text style={{ color: value === o.value ? '#FFF' : C.text, fontWeight: '600' }}>{o.label}</Text>
+          <Text style={{ color: value === o.value ? C.onBrand : C.text, fontWeight: '700' }}>{o.label}</Text>
         </Pressable>
       ))}
     </Row>
   );
 }
 
-const STATUS_COLORS: Record<string, string> = {
-  active: C.ok,
-  booked: C.ok,
-  attended: C.ok,
-  paid: C.ok,
-  sent: C.ok,
-  pending_payment: C.warn,
-  waitlist: C.warn,
-  queued: C.warn,
-  frozen: C.info,
-  expired: C.bad,
-  cancelled: C.muted,
-  no_show: C.bad,
-  failed: C.bad,
-  refunded: C.muted,
+type Tone = 'ok' | 'warn' | 'bad' | 'info' | 'muted';
+const STATUS_TONE: Record<string, Tone> = {
+  active: 'ok', booked: 'ok', attended: 'ok', paid: 'ok', sent: 'ok',
+  pending_payment: 'warn', waitlist: 'warn', queued: 'warn',
+  frozen: 'info',
+  expired: 'bad', no_show: 'bad', failed: 'bad',
+  cancelled: 'muted', refunded: 'muted',
 };
 
+export function toneColors(C: Palette, tone: Tone) {
+  if (tone === 'muted') return { fg: C.muted, bg: C.line };
+  return { fg: C[tone], bg: C[`${tone}Soft`] };
+}
+
 export function Badge({ status, label }: { status: string; label?: string }) {
-  const color = STATUS_COLORS[status] ?? C.muted;
+  const { C, s } = useTheme();
+  const { fg, bg } = toneColors(C, STATUS_TONE[status] ?? 'muted');
   return (
-    <View style={[s.badge, { borderColor: color }]}>
-      <Text style={{ color, fontSize: 12, fontWeight: '700' }}>{label ?? status.replace('_', ' ')}</Text>
+    <View style={[s.badge, { backgroundColor: bg }]}>
+      <Text style={{ color: fg, fontSize: 12, fontWeight: '800', textTransform: 'capitalize' }}>{label ?? status.replace('_', ' ')}</Text>
     </View>
   );
 }
 
-export function Stat({ label, value }: { label: string; value: string | number }) {
+export function Stat({ label, value, tone }: { label: string; value: string | number; tone?: Tone | 'brand' }) {
+  const { C, s } = useTheme();
+  const accent = tone === 'brand' ? C.brand : tone ? toneColors(C, tone).fg : C.brand;
   return (
     <View style={s.stat}>
+      <View style={[s.statBar, { backgroundColor: accent }]} />
       <Text style={s.statValue}>{value}</Text>
-      <Text style={s.muted}>{label}</Text>
+      <Text style={[s.muted, { fontSize: 13 }]}>{label}</Text>
+    </View>
+  );
+}
+
+/** Theme picker: each swatch previews the theme's background, card and accent. */
+export function ThemePicker({ resetLabel = 'Use gym default' }: { resetLabel?: string }) {
+  const { C, s, choice, setChoice } = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      {THEME_IDS.map((id: ThemeId) => {
+        const t = THEMES[id];
+        const on = (choice ?? null) === id || (!choice && C.id === id);
+        return (
+          <Pressable
+            key={id}
+            accessibilityRole="button"
+            accessibilityLabel={`${t.label} theme`}
+            onPress={() => setChoice(id)}
+            style={[s.swatch, { borderColor: on ? C.brand : C.line, borderWidth: on ? 2.5 : 1 }]}>
+            <View style={{ backgroundColor: t.bg, borderRadius: 10, padding: 6, height: 54, justifyContent: 'flex-end' }}>
+              <View style={{ backgroundColor: t.card, borderRadius: 6, height: 22, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 5, gap: 4 }}>
+                <View style={{ width: 22, height: 10, borderRadius: 5, backgroundColor: t.brand }} />
+                <View style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: t.line }} />
+              </View>
+            </View>
+            <Text style={{ color: C.text, fontWeight: on ? '800' : '600', marginTop: 6, textAlign: 'center', fontSize: 13 }}>
+              {t.label}
+              {t.dark ? ' ☾' : ''}
+            </Text>
+          </Pressable>
+        );
+      })}
+      {choice ? (
+        <Pressable onPress={() => setChoice(null)} style={{ paddingVertical: 6 }}>
+          <Text style={{ color: C.brand, fontWeight: '700' }}>{resetLabel}</Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }
 
 export function ErrorText({ error }: { error: string | null }) {
+  const { s } = useTheme();
   if (!error) return null;
   return <Text style={s.error}>{error}</Text>;
 }
 
 export function Empty({ text }: { text: string }) {
+  const { s } = useTheme();
   return <Text style={[s.muted, { textAlign: 'center', marginVertical: 24 }]}>{text}</Text>;
 }
 
 export function Loading() {
+  const { C } = useTheme();
   return <ActivityIndicator style={{ marginVertical: 32 }} color={C.brand} />;
 }
 
@@ -237,40 +290,57 @@ export function useLoad<T>(fn: () => Promise<T>, deps: unknown[] = []) {
   return [data, error, reload] as const;
 }
 
-export const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: C.bg },
-  content: { padding: 16, paddingBottom: 48 },
-  h1: { fontSize: 24, fontWeight: '800', color: C.text, marginBottom: 12 },
-  h2: { fontSize: 17, fontWeight: '700', color: C.text, marginVertical: 8 },
-  muted: { color: C.muted, fontSize: 14 },
-  card: {
-    backgroundColor: C.card,
-    borderRadius: 14,
-    padding: 16,
-    marginBottom: 12,
-    shadowColor: '#000',
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 1,
-  },
-  row: { flexDirection: 'row', alignItems: 'center' },
-  btn: { borderRadius: 10, paddingVertical: 14, paddingHorizontal: 16, alignItems: 'center', marginVertical: 4 },
-  btnSmall: { paddingVertical: 8, paddingHorizontal: 12 },
-  btnText: { fontSize: 16, fontWeight: '700' },
-  label: { color: C.muted, marginBottom: 4, fontSize: 13, fontWeight: '600' },
-  input: {
-    backgroundColor: '#FFF',
-    borderWidth: 1,
-    borderColor: C.line,
-    borderRadius: 10,
-    padding: 12,
-    fontSize: 16,
-    color: C.text,
-  },
-  chip: { borderWidth: 1, borderColor: C.line, borderRadius: 20, paddingVertical: 6, paddingHorizontal: 12, backgroundColor: '#FFF' },
-  badge: { borderWidth: 1.5, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2, alignSelf: 'flex-start' },
-  stat: { flexBasis: '47%', flexGrow: 1, backgroundColor: C.card, borderRadius: 14, padding: 14 },
-  statValue: { fontSize: 22, fontWeight: '800', color: C.text },
-  error: { color: C.bad, marginVertical: 8, fontWeight: '600' },
-});
+function makeStyles(C: Palette) {
+  const r = C.radius;
+  return StyleSheet.create({
+    screen: { flex: 1, backgroundColor: C.bg },
+    content: { padding: 16, paddingBottom: 48 },
+    h1: { fontSize: 28, fontWeight: '900', color: C.text, marginBottom: 14, letterSpacing: -0.5 },
+    h2: { fontSize: 17, fontWeight: '800', color: C.text, marginTop: 10, marginBottom: 8, letterSpacing: -0.2 },
+    muted: { color: C.muted, fontSize: 14 },
+    card: {
+      backgroundColor: C.card,
+      borderRadius: r,
+      padding: 16,
+      marginBottom: 12,
+      borderWidth: 1,
+      borderColor: C.cardBorder,
+      shadowColor: '#000',
+      shadowOpacity: C.dark ? 0 : 0.06,
+      shadowRadius: 12,
+      shadowOffset: { width: 0, height: 4 },
+      elevation: C.dark ? 0 : 2,
+    },
+    row: { flexDirection: 'row', alignItems: 'center' },
+    btn: { borderRadius: Math.max(10, r - 4), paddingVertical: 14, paddingHorizontal: 16, alignItems: 'center', marginVertical: 4 },
+    btnSmall: { paddingVertical: 8, paddingHorizontal: 12 },
+    btnText: { fontSize: 16, fontWeight: '800', letterSpacing: 0.2 },
+    label: { color: C.muted, marginBottom: 6, fontSize: 13, fontWeight: '700' },
+    input: {
+      backgroundColor: C.input,
+      borderWidth: 1,
+      borderColor: C.line,
+      borderRadius: Math.max(10, r - 4),
+      padding: 13,
+      fontSize: 16,
+      color: C.text,
+    },
+    chip: { borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingVertical: 7, paddingHorizontal: 14, backgroundColor: C.card },
+    badge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, alignSelf: 'flex-start' },
+    stat: {
+      flexBasis: '47%',
+      flexGrow: 1,
+      backgroundColor: C.card,
+      borderRadius: r,
+      padding: 14,
+      paddingTop: 16,
+      borderWidth: 1,
+      borderColor: C.cardBorder,
+      overflow: 'hidden',
+    },
+    statBar: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 4 },
+    statValue: { fontSize: 24, fontWeight: '900', color: C.text, letterSpacing: -0.5 },
+    error: { color: C.bad, marginVertical: 8, fontWeight: '700' },
+    swatch: { width: '31%', padding: 6, borderRadius: 14, backgroundColor: C.card },
+  });
+}

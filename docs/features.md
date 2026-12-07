@@ -33,3 +33,10 @@
 | Web admin portal (owners + platform admin) | 2–5 | ✅ |
 | Hindi UI | — | ✅ mobile app (portal English) |
 | Biometric device integration | — | ⏳ needs device vendor SDK |
+
+## Themes
+Seven looks: **Blaze** (orange), **Ocean**, **Forest**, **Rose** (light) and **Midnight** (lime), **Iron** (red), **Royal** (purple) (dark).
+- The gym owner sets the default for everyone in **Settings → Look & feel** (saved as `branding.theme`).
+- Anyone can override it for themselves: **Profile → Theme** in the app, or the swatches at the bottom of the portal sidebar. "Use gym default" goes back.
+- The choice is kept on that device/browser only. Printed ID cards always stay white.
+- App: `mobile/src/lib/theme.tsx` (palettes) + `useTheme()` in `components/ui.tsx`. Portal: CSS variables per `[data-theme]` in `globals.css`, `src/lib/theme.tsx`.
