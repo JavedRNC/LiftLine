@@ -1,8 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, TextInput } from 'react-native';
+import { TextInput } from 'react-native';
 
-import { Button, Card, Empty, ErrorText, H1, Loading, Muted, Row, Screen, useLoad, useTheme } from '@/components/ui';
+
+import { Hero, Icon, PersonRow, PressScale } from '@/components/gym';
+import { Empty, ErrorText, Loading, Screen, useLoad, useTheme } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
@@ -20,11 +22,26 @@ export default function Members() {
     [query],
   );
   return (
-    <Screen onRefresh={reload}>
-      <Row style={{ justifyContent: 'space-between' }}>
-        <H1>{t('members')}</H1>
-        {can('members:edit') ? <Button small title={`+ ${t('addMember')}`} onPress={() => router.push('/member/new')} /> : null}
-      </Row>
+    <Screen
+      onRefresh={reload}
+      hero={
+        <Hero
+          compact
+          kicker={page ? `${page.total} total` : undefined}
+          title={t('members')}
+          right={
+            can('members:edit') ? (
+              <PressScale
+                haptic="medium"
+                onPress={() => router.push('/member/new')}
+                accessibilityLabel={t('addMember')}
+                style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: C.brand, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="account-plus" size={26} color={C.onBrand} />
+              </PressScale>
+            ) : undefined
+          }
+        />
+      }>
       <TextInput
         style={[s.input, { marginBottom: 12 }]}
         placeholder={t('search')}
@@ -42,14 +59,8 @@ export default function Members() {
         <Empty text={t('nothingYet')} />
       ) : (
         <>
-          <Muted style={{ marginBottom: 8 }}>{page.total} total</Muted>
           {page.items.map((m) => (
-            <Pressable key={m.id} onPress={() => router.push(`/member/${m.id}`)}>
-              <Card>
-                <Text style={{ fontWeight: '700', fontSize: 16, color: C.text }}>{m.name}</Text>
-                <Muted>{m.phone}</Muted>
-              </Card>
-            </Pressable>
+            <PersonRow key={m.id} title={m.name} sub={`${m.member_no ? `#${m.member_no} · ` : ''}${m.phone}`} onPress={() => router.push(`/member/${m.id}`)} />
           ))}
         </>
       )}

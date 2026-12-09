@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Pressable, Text } from 'react-native';
 
-import { AccountCard } from '@/components/account';
+import { AccountCard, ProfileHero } from '@/components/account';
 import { ReferralCard } from '@/components/engage';
 import { Badge, Card, H2, Muted, Row, Screen, useLoad, useTheme } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -16,7 +16,7 @@ export default function MemberProfile() {
   const [payments, , reload] = useLoad(() => api.get<Payment[]>('/me/payments'));
   const [referral] = useLoad(() => api.get<Referral>('/me/referral'));
   return (
-    <Screen onRefresh={reload}>
+    <Screen onRefresh={reload} hero={<ProfileHero />}>
       <AccountCard />
       {referral ? <ReferralCard r={referral} /> : null}
       <H2>{t('payments')}</H2>

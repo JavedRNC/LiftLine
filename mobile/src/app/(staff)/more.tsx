@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Pressable, Text } from 'react-native';
 
-import { AccountCard } from '@/components/account';
+import { AccountCard, ProfileHero } from '@/components/account';
 import { Badge, Card, H2, Muted, Row, Screen, useLoad, useTheme } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -20,7 +20,7 @@ export default function More() {
     [hasClasses],
   );
   return (
-    <Screen onRefresh={reload}>
+    <Screen onRefresh={reload} hero={<ProfileHero />}>
       <AccountCard />
       {hasClasses ? (
         <>

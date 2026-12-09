@@ -2,7 +2,8 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, Text, View } from 'react-native';
 
-import { Button, ErrorText, Field, H1, Muted, Screen, useTheme } from '@/components/ui';
+import { Hero, Icon } from '@/components/gym';
+import { Button, Card, ErrorText, Field, H1, Muted, Screen, useTheme } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 
@@ -33,25 +34,44 @@ export default function Login() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Screen edges={['top', 'bottom']}>
-        <View style={{ marginTop: 48, marginBottom: 32 }}>
-          <Text style={{ fontSize: 36, fontWeight: '900', color: C.brand }}>LiftLine</Text>
-          <Muted>Gym management made simple</Muted>
-        </View>
-        <H1>{t('login')}</H1>
-        {superAdmin ? <ErrorText error="Platform admins use the web portal." /> : null}
-        <Field label={t('gymCode')} value={gymCode} onChangeText={setGymCode} autoCapitalize="none"
-          autoCorrect={false} placeholder="e.g. ironzone" />
-        <Field label={t('loginId')} value={loginId} onChangeText={setLoginId} autoCapitalize="none"
-          autoCorrect={false} keyboardType="default" textContentType="username" />
-        <Field label={t('password')} value={password} onChangeText={setPassword} secureTextEntry
-          textContentType="password" onSubmitEditing={submit} />
-        <ErrorText error={error} />
-        <Button title={t('login')} onPress={submit} />
-        <Pressable onPress={toggle} style={{ marginTop: 24, alignItems: 'center' }}>
-          <Text style={{ color: C.info, fontWeight: '600' }}>{t('language')}</Text>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <Screen
+        edges={['top', 'bottom']}
+        overlap
+        hero={
+          <Hero kicker="Train · Track · Transform" title="LIFTLINE" subtitle="Your gym, in your pocket">
+            <View style={{ flexDirection: 'row', gap: 18, marginBottom: 6 }}>
+              {(
+                [
+                  ['qrcode-scan', 'QR check-in'],
+                  ['dumbbell', 'Workouts'],
+                  ['fire', 'Streaks'],
+                ] as const
+              ).map(([icon, label]) => (
+                <View key={label} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Icon name={icon} size={18} color={C.brand} />
+                  <Text style={{ color: 'rgba(255,255,255,0.85)', fontWeight: '700', fontSize: 13 }}>{label}</Text>
+                </View>
+              ))}
+            </View>
+          </Hero>
+        }>
+        <Card style={{ padding: 20 }}>
+          <H1>{t('login')}</H1>
+          {superAdmin ? <ErrorText error="Platform admins use the web portal." /> : null}
+          <Field label={t('gymCode')} value={gymCode} onChangeText={setGymCode} autoCapitalize="none"
+            autoCorrect={false} placeholder="e.g. ironzone" />
+          <Field label={t('loginId')} value={loginId} onChangeText={setLoginId} autoCapitalize="none"
+            autoCorrect={false} keyboardType="default" textContentType="username" />
+          <Field label={t('password')} value={password} onChangeText={setPassword} secureTextEntry
+            textContentType="password" onSubmitEditing={submit} />
+          <ErrorText error={error} />
+          <Button title={t('login')} onPress={submit} />
+        </Card>
+        <Pressable onPress={toggle} style={{ marginTop: 8, alignItems: 'center', padding: 8 }}>
+          <Text style={{ color: C.brand, fontWeight: '700' }}>{t('language')}</Text>
         </Pressable>
+        <Muted style={{ textAlign: 'center', marginTop: 4 }}>Ask your gym for your login ID and first password.</Muted>
       </Screen>
     </KeyboardAvoidingView>
   );

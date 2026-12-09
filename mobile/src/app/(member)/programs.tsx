@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { PTCard } from '@/components/engage';
 import { DietView, WorkoutView } from '@/components/programs';
-import { Chips, Empty, ErrorText, H1, Loading, Screen, useLoad } from '@/components/ui';
+import { Hero } from '@/components/gym';
+import { Chips, Empty, ErrorText, Loading, Screen, useLoad } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import type { DietPlan, PTSub, WorkoutPlan } from '@/lib/types';
@@ -19,8 +20,15 @@ export default function Programs() {
     };
   });
   return (
-    <Screen onRefresh={reload}>
-      <H1>{t('plans')}</H1>
+    <Screen
+      onRefresh={reload}
+      hero={
+        <Hero
+          compact
+          kicker={tab === 'diet' ? 'Fuel up' : tab === 'pt' ? 'With your trainer' : "Today's training"}
+          title={tab === 'diet' ? t('diet') : tab === 'pt' ? t('ptSessions') : t('workout')}
+        />
+      }>
       <Chips
         value={tab}
         onChange={setTab}

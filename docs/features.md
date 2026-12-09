@@ -40,3 +40,10 @@ Seven looks: **Blaze** (orange), **Ocean**, **Forest**, **Rose** (light) and **M
 - Anyone can override it for themselves: **Profile → Theme** in the app, or the swatches at the bottom of the portal sidebar. "Use gym default" goes back.
 - The choice is kept on that device/browser only. Printed ID cards always stay white.
 - App: `mobile/src/lib/theme.tsx` (palettes) + `useTheme()` in `components/ui.tsx`. Portal: CSS variables per `[data-theme]` in `globals.css`, `src/lib/theme.tsx`.
+
+## Gym look (app redesign)
+- Display type **Bebas Neue** (open font licence) for headings, numbers and buttons; dark "gym floor" hero banners with vector barbell artwork on every main screen.
+- Animated progress rings (days left, PT sessions, check-ins today), count-up numbers, springy buttons with haptic taps.
+- Interactive workout: day picker, tap each set to complete it, automatic rest timer, day progress bar; diet as a meal timeline; weight as a line chart; medals for badges.
+- Front desk: big pulsing scan button and a full-screen "Welcome in, Rahul · 🔥 4 day streak" moment after every check-in.
+- Building blocks live in `mobile/src/components/gym.tsx` (Hero, Ring, StatTile, QuickAction, PersonRow, Celebrate, LineChart, iconFor).

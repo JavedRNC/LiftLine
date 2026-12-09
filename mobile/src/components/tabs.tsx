@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { ComponentProps } from 'react';
+import { View } from 'react-native';
 
 import { useTheme } from '@/components/ui';
 import { homeFor, useAuth } from '@/lib/auth';
@@ -23,8 +24,8 @@ export function RoleTabs({ roles, tabs }: { roles: Role[]; tabs: { name: string;
         headerShown: false,
         tabBarActiveTintColor: C.brand,
         tabBarInactiveTintColor: C.muted,
-        tabBarStyle: { backgroundColor: C.card, borderTopColor: C.line },
-        tabBarLabelStyle: { fontWeight: '700' },
+        tabBarStyle: { backgroundColor: C.card, borderTopColor: C.line, height: 68, paddingTop: 6 },
+        tabBarLabelStyle: { fontWeight: '800', fontSize: 11, letterSpacing: 0.3 },
       }}>
       {tabs.map((t) => (
         <Tabs.Screen
@@ -32,7 +33,17 @@ export function RoleTabs({ roles, tabs }: { roles: Role[]; tabs: { name: string;
           name={t.name}
           options={{
             title: t.title,
-            tabBarIcon: ({ color, size }) => <Ionicons name={t.icon} color={typeof color === "string" ? color : C.muted} size={size} />,
+            tabBarIcon: ({ color, focused }) => (
+              <View
+                style={{
+                  paddingHorizontal: 14,
+                  paddingVertical: 3,
+                  borderRadius: 999,
+                  backgroundColor: focused ? C.brandSoft : 'transparent',
+                }}>
+                <Ionicons name={t.icon} color={typeof color === 'string' ? color : C.muted} size={22} />
+              </View>
+            ),
           }}
         />
       ))}

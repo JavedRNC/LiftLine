@@ -1,20 +1,23 @@
 import * as WebBrowser from 'expo-web-browser';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { Badge, Button, Card, ErrorText, H1, H2, Loading, Muted, Row, Screen, useLoad, useTheme } from '@/components/ui';
+import { Badge, Button, Card, ErrorText, H2, Loading, Muted, Row, Screen, useLoad, useTheme } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { daysLeft, niceDate, rupees } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import type { Card as CardData, MemberDetail, Membership, PayLink, Payment, Plan, Stats } from '@/lib/types';
-import { IdCard, StreakChip } from '@/components/engage';
+import { IdCard } from '@/components/engage';
+import { Bar, Hero, HeroChip, Icon, QuickAction, Ring, Section } from '@/components/gym';
 import { MemberUpiPay } from '@/components/upi';
 
 export default function MemberHome() {
   const { C } = useTheme();
   const { gym } = useAuth();
   const { t } = useI18n();
+  const router = useRouter();
   const [err, setErr] = useState<string | null>(null);
   const [data, error, reload] = useLoad(async () => {
     const [me, plans, history, payments, card, stats] = await Promise.all([
@@ -50,25 +53,79 @@ export default function MemberHome() {
     (p) => p.membership_id === owing.id && p.method === 'upi' && p.status === 'created',
   );
 
+  const plan = cur ? plans.find((p) => p.id === cur.membership_plan_id) : undefined;
+  const hour = new Date().getHours();
+  const greet = hour < 12 ? 'Rise & grind' : hour < 17 ? 'Keep pushing' : 'Evening session';
+  const first = me.name.split(' ')[0];
+
   return (
-    <Screen onRefresh={reload}>
-      <Muted>{gym?.name}</Muted>
-      <H1>Hi, {me.name.split(' ')[0]}</H1>
-      <StreakChip stats={stats} />
+    <Screen
+      onRefresh={reload}
+      overlap
+      hero={
+        <Hero
+          kicker={gym?.name}
+          title={`Hi, ${first}`}
+          subtitle={greet}
+          right={
+            cur ? (
+              <Ring
+                value={left}
+                max={plan?.duration_days ?? 30}
+                center={left}
+                label={t('daysLeft')}
+                size={104}
+                stroke={10}
+                color={left <= 7 ? C.warn : C.brand}
+                track="rgba(255,255,255,0.14)"
+                textColor="#FFFFFF"
+              />
+            ) : undefined
+          }>
+          <Row style={{ gap: 10 }}>
+            <HeroChip
+              icon="fire"
+              text={stats.current_streak ? `${stats.current_streak} ${t('streak')}` : t('startStreak')}
+              color="#FB923C"
+            />
+            <HeroChip icon="calendar-check" text={`${stats.visits_this_month} ${t('thisMonth')}`} color={C.brand} />
+          </Row>
+        </Hero>
+      }>
+      <Card style={{ paddingVertical: 14 }}>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <QuickAction icon="calendar-star" label={t('classes')} onPress={() => router.push('/(member)/book')} />
+          <QuickAction icon="dumbbell" label={t('plans')} onPress={() => router.push('/(member)/programs')} />
+          <QuickAction icon="chart-line" label={t('progress')} onPress={() => router.push('/(member)/progress')} />
+          <QuickAction icon="account-group" label={t('referFriend')} onPress={() => router.push('/(member)/me')} />
+        </Row>
+      </Card>
 
       <Card>
         {cur ? (
           <>
             <Row style={{ justifyContent: 'space-between' }}>
-              <H2>{planName(cur.membership_plan_id)}</H2>
+              <Row style={{ gap: 10, flex: 1 }}>
+                <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: C.brandSoft, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name="card-account-details-star" size={22} color={C.brand} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <H2>{planName(cur.membership_plan_id)}</H2>
+                </View>
+              </Row>
               <Badge status={cur.status} />
             </Row>
-            <Text style={{ fontSize: 40, fontWeight: '900', color: left <= 7 ? C.warn : C.text }}>
-              {left} <Text style={{ fontSize: 16, fontWeight: '600', color: C.muted }}>{t('daysLeft')}</Text>
-            </Text>
-            <Muted>
-              {t('validTill')} {niceDate(cur.end_date)}
-            </Muted>
+            <View style={{ marginTop: 10 }}>
+              <Bar value={left} max={plan?.duration_days ?? 30} color={left <= 7 ? C.warn : C.brand} track={C.line} />
+            </View>
+            <Row style={{ justifyContent: 'space-between', marginTop: 8 }}>
+              <Muted>
+                {left} {t('daysLeft')}
+              </Muted>
+              <Muted>
+                {t('validTill')} {niceDate(cur.end_date)}
+              </Muted>
+            </Row>
           </>
         ) : (
           <H2>{t('noMembership')}</H2>
@@ -95,6 +152,7 @@ export default function MemberHome() {
 
       {cur || history.length ? (
         <>
+          <Section title={t('yourPass')} />
           <IdCard card={card} />
           <Muted style={{ textAlign: 'center', marginBottom: 12 }}>{t('showAtDesk')}</Muted>
         </>
@@ -102,7 +160,7 @@ export default function MemberHome() {
 
       {!owing && (!cur || left <= 10) ? (
         <>
-          <H2>{online ? t('renew') : t('renewAtDesk')}</H2>
+          <Section title={online ? t('renew') : t('renewAtDesk')} />
           {plans.map((p) => (
             <Card key={p.id}>
               <Row style={{ justifyContent: 'space-between' }}>

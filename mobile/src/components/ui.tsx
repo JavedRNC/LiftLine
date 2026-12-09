@@ -13,7 +13,9 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
+import { setStatusBarStyle } from 'expo-status-bar';
 
+import { DISPLAY, PressScale } from '@/components/gym';
 import { Palette, THEMES, ThemeId, THEME_IDS, useThemeCtx } from '@/lib/theme';
 
 const cache = new Map<string, ReturnType<typeof makeStyles>>();
@@ -34,13 +36,26 @@ export function Screen({
   onRefresh,
   scroll = true,
   edges = ['top'],
+  hero,
+  overlap,
 }: {
   children: ReactNode;
   onRefresh?: () => Promise<unknown>;
   scroll?: boolean;
   edges?: ('top' | 'bottom')[];
+  /** Dark gym banner drawn edge to edge above the content (see components/gym Hero). */
+  hero?: ReactNode;
+  /** Pull the first card up over the hero. */
+  overlap?: boolean;
 }) {
   const { C, s } = useTheme();
+  useFocusEffect(
+    useCallback(() => {
+      if (!hero) return;
+      setStatusBarStyle('light');
+      return () => setStatusBarStyle(C.dark ? 'light' : 'dark');
+    }, [hero, C.dark]),
+  );
   const [refreshing, setRefreshing] = useState(false);
   const refresh = async () => {
     if (!onRefresh) return;
@@ -52,15 +67,22 @@ export function Screen({
     }
   };
   return (
-    <SafeAreaView style={s.screen} edges={edges}>
+    <SafeAreaView style={s.screen} edges={hero ? edges.filter((e) => e !== 'top') : edges}>
       {scroll ? (
         <ScrollView
-          contentContainerStyle={s.content}
+          contentContainerStyle={hero ? { paddingBottom: 48 } : s.content}
           keyboardShouldPersistTaps="handled"
           refreshControl={
             onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={C.brand} colors={[C.brand]} /> : undefined
           }>
-          {children}
+          {hero ? (
+            <>
+              {hero}
+              <View style={{ paddingHorizontal: 16, paddingTop: overlap ? 0 : 16, marginTop: overlap ? -46 : 0 }}>{children}</View>
+            </>
+          ) : (
+            children
+          )}
         </ScrollView>
       ) : (
         <View style={[s.content, { flex: 1 }]}>{children}</View>
@@ -112,9 +134,10 @@ export function Button({
   const bg = { primary: C.brand, secondary: C.card, danger: C.bad, ok: C.ok }[kind];
   const fg = kind === 'secondary' ? C.text : kind === 'primary' ? C.onBrand : C.dark ? C.bg : '#FFF';
   return (
-    <Pressable
+    <PressScale
       accessibilityRole="button"
       disabled={disabled || busy}
+      haptic={kind === 'ok' ? 'success' : kind === 'primary' ? 'medium' : 'light'}
       onPress={async () => {
         setBusy(true);
         try {
@@ -123,14 +146,14 @@ export function Button({
           setBusy(false);
         }
       }}
-      style={({ pressed }) => [
+      style={[
         s.btn,
         small && s.btnSmall,
-        { backgroundColor: bg, opacity: disabled ? 0.5 : pressed ? 0.85 : 1 },
+        { backgroundColor: bg, opacity: disabled ? 0.45 : 1 },
         kind === 'secondary' && { borderWidth: 1, borderColor: C.line },
       ]}>
-      {busy ? <ActivityIndicator color={fg} /> : <Text style={[s.btnText, { color: fg }]}>{title}</Text>}
-    </Pressable>
+      {busy ? <ActivityIndicator color={fg} /> : <Text style={[s.btnText, small && { fontSize: 18 }, { color: fg }]}>{title}</Text>}
+    </PressScale>
   );
 }
 
@@ -295,8 +318,8 @@ function makeStyles(C: Palette) {
   return StyleSheet.create({
     screen: { flex: 1, backgroundColor: C.bg },
     content: { padding: 16, paddingBottom: 48 },
-    h1: { fontSize: 28, fontWeight: '900', color: C.text, marginBottom: 14, letterSpacing: -0.5 },
-    h2: { fontSize: 17, fontWeight: '800', color: C.text, marginTop: 10, marginBottom: 8, letterSpacing: -0.2 },
+    h1: { fontFamily: DISPLAY, fontSize: 42, lineHeight: 46, color: C.text, marginBottom: 10, letterSpacing: 0.5 },
+    h2: { fontFamily: DISPLAY, fontSize: 24, lineHeight: 28, color: C.text, marginTop: 8, marginBottom: 6, letterSpacing: 0.5 },
     muted: { color: C.muted, fontSize: 14 },
     card: {
       backgroundColor: C.card,
@@ -312,9 +335,9 @@ function makeStyles(C: Palette) {
       elevation: C.dark ? 0 : 2,
     },
     row: { flexDirection: 'row', alignItems: 'center' },
-    btn: { borderRadius: Math.max(10, r - 4), paddingVertical: 14, paddingHorizontal: 16, alignItems: 'center', marginVertical: 4 },
+    btn: { borderRadius: Math.max(10, r - 4), paddingVertical: 13, paddingHorizontal: 16, alignItems: 'center', marginVertical: 4 },
     btnSmall: { paddingVertical: 8, paddingHorizontal: 12 },
-    btnText: { fontSize: 16, fontWeight: '800', letterSpacing: 0.2 },
+    btnText: { fontFamily: DISPLAY, fontSize: 22, lineHeight: 24, letterSpacing: 1.2 },
     label: { color: C.muted, marginBottom: 6, fontSize: 13, fontWeight: '700' },
     input: {
       backgroundColor: C.input,
@@ -339,7 +362,7 @@ function makeStyles(C: Palette) {
       overflow: 'hidden',
     },
     statBar: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 4 },
-    statValue: { fontSize: 24, fontWeight: '900', color: C.text, letterSpacing: -0.5 },
+    statValue: { fontFamily: DISPLAY, fontSize: 32, lineHeight: 36, color: C.text },
     error: { color: C.bad, marginVertical: 8, fontWeight: '700' },
     swatch: { width: '31%', padding: 6, borderRadius: 14, backgroundColor: C.card },
   });

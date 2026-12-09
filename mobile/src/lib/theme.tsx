@@ -31,6 +31,8 @@ export interface Palette {
   info: string;
   infoSoft: string;
   radius: number;
+  /** Gym-floor hero gradient (always dark, so white headline text works in every theme). */
+  hero: [string, string];
 }
 
 const status = {
@@ -48,37 +50,37 @@ export const THEMES: Record<ThemeId, Palette> = {
   blaze: {
     id: 'blaze', label: 'Blaze', dark: false, ...status.light,
     bg: '#F6F7FB', card: '#FFFFFF', cardBorder: '#EEF0F5', text: '#111827', muted: '#6B7280', line: '#E5E7EB',
-    input: '#FFFFFF', brand: '#EA580C', brandDark: '#C2410C', brandSoft: '#FFEDE0', onBrand: '#FFFFFF', radius: 16,
+    input: '#FFFFFF', brand: '#EA580C', brandDark: '#C2410C', brandSoft: '#FFEDE0', onBrand: '#FFFFFF', radius: 16, hero: ['#120A06', '#4A1A04'],
   },
   midnight: {
     id: 'midnight', label: 'Midnight', dark: true, ...status.dark,
     bg: '#0A0D12', card: '#141922', cardBorder: '#1F2733', text: '#F3F4F6', muted: '#9AA4B2', line: '#283040',
-    input: '#0F141B', brand: '#A3E635', brandDark: '#84CC16', brandSoft: '#1D2A10', onBrand: '#0A0D12', radius: 18,
+    input: '#0F141B', brand: '#A3E635', brandDark: '#84CC16', brandSoft: '#1D2A10', onBrand: '#0A0D12', radius: 18, hero: ['#05070A', '#1B2A0C'],
   },
   iron: {
     id: 'iron', label: 'Iron', dark: true, ...status.dark,
     bg: '#0E0E10', card: '#18181B', cardBorder: '#27272A', text: '#FAFAFA', muted: '#A1A1AA', line: '#303036',
-    input: '#121214', brand: '#EF4444', brandDark: '#DC2626', brandSoft: '#2C1313', onBrand: '#FFFFFF', radius: 10,
+    input: '#121214', brand: '#EF4444', brandDark: '#DC2626', brandSoft: '#2C1313', onBrand: '#FFFFFF', radius: 10, hero: ['#050505', '#3A0B0B'],
   },
   royal: {
     id: 'royal', label: 'Royal', dark: true, ...status.dark,
     bg: '#0F0B1A', card: '#1A1429', cardBorder: '#2A2140', text: '#F5F3FF', muted: '#A9A0C6', line: '#30274A',
-    input: '#130E21', brand: '#A78BFA', brandDark: '#8B5CF6', brandSoft: '#261D40', onBrand: '#0F0B1A', radius: 18,
+    input: '#130E21', brand: '#A78BFA', brandDark: '#8B5CF6', brandSoft: '#261D40', onBrand: '#0F0B1A', radius: 18, hero: ['#07050D', '#2A1756'],
   },
   ocean: {
     id: 'ocean', label: 'Ocean', dark: false, ...status.light,
     bg: '#EFF6FA', card: '#FFFFFF', cardBorder: '#E1ECF3', text: '#0F2533', muted: '#5B7083', line: '#D8E4EC',
-    input: '#FFFFFF', brand: '#0284C7', brandDark: '#0369A1', brandSoft: '#E0F2FE', onBrand: '#FFFFFF', radius: 14,
+    input: '#FFFFFF', brand: '#0284C7', brandDark: '#0369A1', brandSoft: '#E0F2FE', onBrand: '#FFFFFF', radius: 14, hero: ['#04121D', '#08395A'],
   },
   forest: {
     id: 'forest', label: 'Forest', dark: false, ...status.light, ok: '#0D9488', okSoft: '#CCFBF1',
     bg: '#F2F6F3', card: '#FFFFFF', cardBorder: '#E2EBE5', text: '#13241A', muted: '#5E7266', line: '#D9E4DD',
-    input: '#FFFFFF', brand: '#15803D', brandDark: '#166534', brandSoft: '#DCFCE7', onBrand: '#FFFFFF', radius: 14,
+    input: '#FFFFFF', brand: '#15803D', brandDark: '#166534', brandSoft: '#DCFCE7', onBrand: '#FFFFFF', radius: 14, hero: ['#05120A', '#0F3D21'],
   },
   rose: {
     id: 'rose', label: 'Rose', dark: false, ...status.light, bad: '#B91C1C',
     bg: '#FBF5F7', card: '#FFFFFF', cardBorder: '#F3E3EA', text: '#2A1520', muted: '#7A6470', line: '#EEDDE5',
-    input: '#FFFFFF', brand: '#E11D48', brandDark: '#BE123C', brandSoft: '#FFE4EA', onBrand: '#FFFFFF', radius: 20,
+    input: '#FFFFFF', brand: '#E11D48', brandDark: '#BE123C', brandSoft: '#FFE4EA', onBrand: '#FFFFFF', radius: 20, hero: ['#14060B', '#4F0C22'],
   },
 };
 

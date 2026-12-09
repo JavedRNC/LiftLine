@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
-import { Pressable, Text } from 'react-native';
 
-import { Badge, Card, Empty, ErrorText, H1, Loading, Muted, Row, Screen, useLoad, useTheme } from '@/components/ui';
+import { Hero, iconFor, PersonRow } from '@/components/gym';
+import { Badge, Empty, ErrorText, Loading, Screen, useLoad } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { niceDateTime } from '@/lib/format';
@@ -9,7 +9,6 @@ import { useI18n } from '@/lib/i18n';
 import type { ClassItem } from '@/lib/types';
 
 export default function Teaching() {
-  const { C } = useTheme();
   const { t } = useI18n();
   const { me } = useAuth();
   const router = useRouter();
@@ -19,22 +18,18 @@ export default function Teaching() {
     return all.filter((c) => c.trainer_id === me?.id);
   }, [me?.id]);
   return (
-    <Screen onRefresh={reload}>
-      <H1>{t('classes')}</H1>
+    <Screen onRefresh={reload} hero={<Hero compact kicker="Coach" title={t('classes')} subtitle="Your classes and attendance" />}>
       <ErrorText error={error} />
       {!rows ? (error ? null : <Loading />) : rows.length === 0 ? <Empty text={t('nothingYet')} /> : null}
       {rows?.map((c) => (
-        <Pressable key={c.id} onPress={() => router.push(`/class/${c.id}`)}>
-          <Card>
-            <Row style={{ justifyContent: 'space-between' }}>
-              <Text style={{ fontWeight: '700', color: C.text }}>{c.title}</Text>
-              <Badge status="booked" label={`${c.booked}/${c.capacity}`} />
-            </Row>
-            <Muted>
-              {niceDateTime(c.starts_at)} {c.room ? `· ${c.room}` : ''}
-            </Muted>
-          </Card>
-        </Pressable>
+        <PersonRow
+          key={c.id}
+          icon={iconFor(c.title, 'account-group')}
+          title={c.title}
+          sub={`${niceDateTime(c.starts_at)}${c.room ? ` · ${c.room}` : ''}`}
+          right={<Badge status="booked" label={`${c.booked}/${c.capacity}`} />}
+          onPress={() => router.push(`/class/${c.id}`)}
+        />
       ))}
     </Screen>
   );

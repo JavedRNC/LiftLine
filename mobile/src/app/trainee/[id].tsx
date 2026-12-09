@@ -64,7 +64,7 @@ export default function Trainee() {
       <H1>{data.m.name}</H1>
       <ErrorText error={err} />
       {data.plans.map((p) => (
-        <WorkoutView key={p.id} plan={p} />
+        <WorkoutView key={p.id} plan={p} interactive={false} />
       ))}
       <WeightBars data={data.meas} />
       <Card>
