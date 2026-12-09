@@ -14,6 +14,7 @@ from sqlalchemy import (
     UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.types import TypeDecorator
 
 from .db import Base
 
@@ -22,10 +23,34 @@ def utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
+class UTCDateTime(TypeDecorator):
+    """Timestamps are always stored as UTC and always come back timezone-aware (UTC).
+
+    Postgres (timestamptz) already behaves like this; SQLite stores no offset at all, so without
+    this an aware 18:30+05:30 was saved as 18:30 and read back as "18:30" with no zone — off by
+    the gym's offset in every app. Naive values handed to us are treated as UTC.
+    """
+    impl = DateTime(timezone=True)
+    cache_ok = True
+
+    def process_bind_param(self, value, dialect):
+        if value is None:
+            return None
+        if value.tzinfo is None:
+            value = value.replace(tzinfo=timezone.utc)
+        value = value.astimezone(timezone.utc)
+        return value.replace(tzinfo=None) if dialect.name == "sqlite" else value
+
+    def process_result_value(self, value, dialect):
+        if value is None:
+            return None
+        return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
+
+
 class TimestampMixin:
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=utcnow, onupdate=utcnow
+        UTCDateTime(), default=utcnow, onupdate=utcnow
     )
 
 
@@ -93,8 +118,8 @@ class User(TimestampMixin, Base):
     must_change_password: Mapped[bool] = mapped_column(Boolean, default=True)
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     failed_logins: Mapped[int] = mapped_column(Integer, default=0)
-    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    locked_until: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    last_login_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
 
 
 # ---------------------------------------------------------------- members & memberships
@@ -115,7 +140,7 @@ class Member(TimestampMixin, TenantMixin, Base):
     health_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     active: Mapped[bool] = mapped_column(Boolean, default=True)
-    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    deleted_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     # ID card: per-gym member number + secret code printed on the physical card (reissuable)
     member_no: Mapped[int | None] = mapped_column(Integer, nullable=True)
     card_code: Mapped[str | None] = mapped_column(String(24), unique=True, nullable=True)
@@ -190,8 +215,8 @@ class Payment(TimestampMixin, TenantMixin, Base):
     razorpay_order_id: Mapped[str | None] = mapped_column(String(64), nullable=True, unique=True)
     razorpay_payment_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     invoice_no: Mapped[str | None] = mapped_column(String(40), nullable=True, unique=True)
-    paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    refunded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    paid_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    refunded_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     taken_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     note: Mapped[str | None] = mapped_column(String(200), nullable=True)
 
@@ -203,7 +228,7 @@ class CheckIn(TimestampMixin, TenantMixin, Base):
                       UniqueConstraint("member_id", "day", name="uq_checkin_member_day"))
     id: Mapped[int] = mapped_column(primary_key=True)
     member_id: Mapped[int] = mapped_column(ForeignKey("members.id"), index=True)
-    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
     day: Mapped[date] = mapped_column(Date)  # local date in the gym's timezone
     method: Mapped[str] = mapped_column(String(16), default="manual")  # qr/manual/biometric
     by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
@@ -220,7 +245,7 @@ class AuditLog(Base):
     entity_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     summary: Mapped[dict] = mapped_column(JSON, default=dict)
     ip: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
 
 
 class Notification(TimestampMixin, TenantMixin, Base):
@@ -245,8 +270,8 @@ class ClassSession(TimestampMixin, TenantMixin, Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     trainer_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     title: Mapped[str] = mapped_column(String(80))
-    starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    starts_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    ends_at: Mapped[datetime] = mapped_column(UTCDateTime())
     capacity: Mapped[int] = mapped_column(Integer)
     room: Mapped[str | None] = mapped_column(String(60), nullable=True)
     cancelled: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -352,8 +377,8 @@ class StaffAttendance(TimestampMixin, TenantMixin, Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     day: Mapped[date] = mapped_column(Date)
-    check_in: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    check_out: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    check_in: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    check_out: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     status: Mapped[str] = mapped_column(String(12), default="present")  # present/absent/leave/half
 
 
@@ -382,7 +407,7 @@ class Payroll(TimestampMixin, TenantMixin, Base):
     bonus_paise: Mapped[int] = mapped_column(Integer, default=0)
     net_paise: Mapped[int] = mapped_column(Integer)
     status: Mapped[str] = mapped_column(String(10), default="draft")  # draft/paid
-    paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    paid_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
 
 
 # ---------------------------------------------------------------- referrals
@@ -439,7 +464,7 @@ class PTSession(TimestampMixin, TenantMixin, Base):
     __tablename__ = "pt_sessions"
     id: Mapped[int] = mapped_column(primary_key=True)
     subscription_id: Mapped[int] = mapped_column(ForeignKey("pt_subscriptions.id"), index=True)
-    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
     day: Mapped[date] = mapped_column(Date)
     trainer_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     notes: Mapped[str | None] = mapped_column(String(300), nullable=True)
