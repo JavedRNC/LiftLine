@@ -7,6 +7,7 @@ from app import showcase
 from app.auth import hash_password
 from app.db import SessionLocal
 from app.models import CheckIn, Gym, Member, Membership, Payment, User
+from app.services.common import gym_today
 from conftest import auth
 
 
@@ -21,7 +22,12 @@ def _build(today: date | None = None):
             gym = Gym(code=CODE, name="x", timezone="Asia/Kolkata", saas_plan_id=demo.saas_plan_id)
             db.add(gym)
             db.flush()
-        return showcase.refresh(db, gym, hash_password("Showcase123!"), today or date.today())
+        return showcase.refresh(db, gym, hash_password("Showcase123!"), today or gym_today(gym))
+
+
+def _ist_today() -> date:
+    from datetime import datetime, timezone
+    return datetime.now(timezone(timedelta(hours=5, minutes=30))).date()
 
 
 def _login(client, who):
@@ -77,7 +83,7 @@ def test_data_is_consistent(client):
             assert paid == ms.paid_paise, ms.id
             assert ms.end_date >= ms.start_date
         # one check-in per member per day, never on the weekly off (Sunday) or in the future
-        bad = db.scalar(select(func.count()).select_from(CheckIn).where(CheckIn.gym_id == gid, CheckIn.day > date.today()))
+        bad = db.scalar(select(func.count()).select_from(CheckIn).where(CheckIn.gym_id == gid, CheckIn.day > _ist_today()))
         assert bad == 0
         assert all(d.weekday() != 6 for d in db.scalars(select(CheckIn.day).where(CheckIn.gym_id == gid).distinct()))
         # invoice numbers are unique and sequential
@@ -91,7 +97,7 @@ def test_data_is_consistent(client):
 def test_refresh_rebuilds_and_only_touches_its_gym(client):
     owner = auth(client, "owner")  # the small test gym, untouched by the showcase
     before = client.get("/api/members?limit=5", headers=owner).json()["total"]
-    _build(date.today() - timedelta(days=30))
+    _build(_ist_today() - timedelta(days=30))
     c2 = _build()
     with SessionLocal() as db:
         gid = db.scalar(select(Gym.id).where(Gym.code == CODE))
