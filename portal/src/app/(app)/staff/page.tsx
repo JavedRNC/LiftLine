@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 
+import { ResetResult, TempPasswordCard } from "@/components/temp-password";
 import { Alert, Badge, Button, Card, Input, Loading, Modal, PageTitle, Select, Table, Td, useAction, useLoad } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -10,7 +11,8 @@ import type { PayrollRow, Staff, StaffAttendance } from "@/lib/types";
 const thisMonth = () => new Date().toISOString().slice(0, 7);
 
 export default function StaffPage() {
-  const { can } = useAuth();
+  const { can, gym } = useAuth();
+  const [reset, setReset] = useState<ResetResult | null>(null);
   const [month, setMonth] = useState(thisMonth());
   const staff = useLoad(() => api.get<Staff[]>("/staff"));
   const att = useLoad(() => api.get<StaffAttendance[]>(`/staff/attendance?month=${month}`), [month]);
@@ -32,16 +34,17 @@ export default function StaffPage() {
         {can("staff:manage") ? <Button onClick={() => setAdding(true)}>+ Add staff</Button> : null}
       </PageTitle>
       <Alert error={staff.error ?? att.error ?? payroll.error ?? act.error} ok={act.ok} />
+      {reset ? <TempPasswordCard result={reset} gymCode={gym?.code} onClose={() => setReset(null)} /> : null}
 
       {can("staff:manage") ? (
         <Card title="Team">
           {!staff.data ? (
             <Loading />
           ) : (
-            <Table head={["Name", "Login", "Role", `Present (${month})`, "Leave", "Monthly salary"]}>
+            <Table head={["Name", "Login", "Role", `Present (${month})`, "Leave", "Monthly salary", "Access"]}>
               {people.filter((p) => p.role !== "owner").map((p) => (
                 <tr key={p.id}>
-                  <Td className="font-semibold">{p.name}</Td>
+                  <Td className={p.active ? "font-semibold" : "font-semibold text-gray-400 line-through"}>{p.name}</Td>
                   <Td>{p.login_id}</Td>
                   <Td>
                     <Badge status="new" label={p.role.replace("_", " ")} />
@@ -53,6 +56,34 @@ export default function StaffPage() {
                       <SalaryInput onSave={(paise) => act.run(() => api.put(`/staff/${p.id}/salary`, { monthly_paise: paise, paid_leaves_per_month: 2 }), "Salary saved")} />
                     ) : (
                       "-"
+                    )}
+                  </Td>
+                  <Td className="space-x-1 whitespace-nowrap">
+                    {p.active ? (
+                      <Button
+                        small
+                        kind="secondary"
+                        onClick={() => {
+                          if (!confirm(`Reset ${p.name}'s password? They'll be signed out and get a temporary password.`)) return;
+                          act.run(async () => setReset(await api.post<ResetResult>(`/staff/${p.id}/reset-password`, {})));
+                        }}>
+                        Reset password
+                      </Button>
+                    ) : null}
+                    {p.active ? (
+                      <Button
+                        small
+                        kind="secondary"
+                        onClick={() => {
+                          if (!confirm(`Remove ${p.name}'s access? They are signed out at once. Their history stays.`)) return;
+                          act.run(async () => { await api.put(`/staff/${p.id}/active`, { active: false }); await staff.reload(); }, "Access removed");
+                        }}>
+                        Remove access
+                      </Button>
+                    ) : (
+                      <Button small kind="secondary" onClick={() => act.run(async () => { await api.put(`/staff/${p.id}/active`, { active: true }); await staff.reload(); }, "Access restored")}>
+                        Restore
+                      </Button>
                     )}
                   </Td>
                 </tr>

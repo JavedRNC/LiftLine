@@ -1,0 +1,30 @@
+@import url("fonts.css");
+:root { --fire: #F97316; --fire-2: #EA580C; --ink: #0B0807; --text: #F7F1EC; --muted: #B9ADA4; --line: rgba(255,237,224,.12); }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--text); font: 400 16.5px/1.7 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+  background: radial-gradient(900px 500px at 90% -10%, rgba(234,88,12,.28), transparent 60%), linear-gradient(#120B08, #0B0807 40%) fixed; -webkit-font-smoothing: antialiased; }
+a { color: var(--fire); }
+header { border-bottom: 1px solid var(--line); background: rgba(11,8,7,.8); backdrop-filter: blur(10px); position: sticky; top: 0; }
+.bar { width: min(860px, 100% - 40px); margin: 0 auto; display: flex; align-items: center; gap: 10px; height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font: 400 28px/1 "Bebas Neue", Impact, sans-serif; letter-spacing: .06em; }
+.brand img { border-radius: 9px; }
+.bar .back { margin-left: auto; font-weight: 700; text-decoration: none; font-size: 15px; }
+main { width: min(860px, 100% - 40px); margin: 40px auto 80px; }
+h1 { font: 400 clamp(44px, 7vw, 72px)/0.95 "Bebas Neue", Impact, sans-serif; letter-spacing: .01em; margin: 0 0 8px; }
+.updated { color: var(--muted); margin: 0 0 26px; }
+h2 { font: 400 32px/1.05 "Bebas Neue", Impact, sans-serif; letter-spacing: .03em; color: var(--fire); margin: 40px 0 10px; }
+h3 { margin: 24px 0 6px; font-size: 18px; }
+p, li { color: #E6DCD4; }
+.card { background: rgba(24,17,13,.7); border: 1px solid var(--line); border-radius: 18px; padding: 6px 24px 18px; margin: 18px 0; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0 20px; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
+.hi h2, .hi h1 { font-family: inherit; font-weight: 800; letter-spacing: 0; }
+.hi h1 { font-size: 34px; line-height: 1.2; }
+.hi h2 { font-size: 22px; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 50px 0 30px; }
+footer { border-top: 1px solid var(--line); padding: 26px 0 40px; color: var(--muted); font-size: 14px; }
+footer .bar { height: auto; flex-wrap: wrap; gap: 8px 20px; }
+footer a { color: var(--muted); text-decoration: none; font-weight: 600; }
+footer a:hover { color: var(--fire); }
+@media (max-width: 600px) { table, thead, tbody, tr, th, td { display: block; } thead { display: none; } td { border: 0; padding: 4px 0; } tr { border-bottom: 1px solid var(--line); padding: 10px 0; } td:first-child { font-weight: 700; color: var(--text); } }

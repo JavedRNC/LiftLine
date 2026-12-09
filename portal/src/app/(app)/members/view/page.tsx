@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 
+import { ResetResult, TempPasswordCard } from "@/components/temp-password";
 import { UpiQr } from "@/components/upi-qr";
 import { Alert, Badge, Button, Card, Input, Loading, PageTitle, Select, Table, Td, useAction, useLoad } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -22,9 +23,10 @@ export default function MemberViewPage() {
 
 function MemberView() {
   const id = useSearchParams().get("id") ?? "";
-  const { can, hasModule, me } = useAuth();
+  const { can, hasModule, me, gym } = useAuth();
   const router = useRouter();
   const act = useAction();
+  const [reset, setReset] = useState<ResetResult | null>(null);
   const { data, error, reload } = useLoad(async () => {
     const [m, history, plans, payments, staff] = await Promise.all([
       api.get<MemberDetail>(`/members/${id}`),
@@ -59,6 +61,16 @@ function MemberView() {
         {cur?.status === "active" && can("checkins:mark") ? (
           <Button kind="ok" onClick={() => run(() => api.post("/checkins", { member_id: m.id, method: "manual" }), "Checked in")}>Check in</Button>
         ) : null}
+        {can("staff:manage") && m.active ? (
+          <Button
+            kind="secondary"
+            onClick={() => {
+              if (!confirm(`Reset ${m.name}'s app password? They'll be signed out and get a temporary password.`)) return;
+              return act.run(async () => setReset(await api.post<ResetResult>(`/members/${m.id}/reset-password`, {})));
+            }}>
+            Reset password
+          </Button>
+        ) : null}
         {can("members:delete") && m.active ? (
           <Button
             kind="danger"
@@ -74,6 +86,7 @@ function MemberView() {
         ) : null}
       </PageTitle>
       <Alert error={act.error} ok={act.ok} />
+      {reset ? <TempPasswordCard result={reset} gymCode={gym?.code} phone={m.phone} onClose={() => setReset(null)} /> : null}
       <p className="-mt-4 mb-4 text-sm text-gray-600">
         Member no. <b>{m.member_no ?? "-"}</b> · {stats.total_visits} visits · {stats.visits_this_month} this month ·
         🔥 {stats.current_streak}-day streak (best {stats.longest_streak})

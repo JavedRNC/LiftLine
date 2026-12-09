@@ -15,6 +15,7 @@ export default function Login() {
   const [gymCode, setGymCode] = useState(savedCode);
   const [loginId, setLoginId] = useState('');
   const [password, setPassword] = useState('');
+  const [forgot, setForgot] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const superAdmin = me?.role === 'super_admin';
@@ -67,6 +68,10 @@ export default function Login() {
             textContentType="password" onSubmitEditing={submit} />
           <ErrorText error={error} />
           <Button title={t('login')} onPress={submit} />
+          <Pressable onPress={() => setForgot((v) => !v)} style={{ paddingVertical: 8 }}>
+            <Text style={{ color: C.brand, fontWeight: '700', textAlign: 'center' }}>{t('forgotPassword')}</Text>
+          </Pressable>
+          {forgot ? <Muted style={{ textAlign: 'center' }}>{t('forgotHelp')}</Muted> : null}
         </Card>
         <Pressable onPress={toggle} style={{ marginTop: 8, alignItems: 'center', padding: 8 }}>
           <Text style={{ color: C.brand, fontWeight: '700' }}>{t('language')}</Text>

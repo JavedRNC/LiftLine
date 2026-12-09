@@ -1,18 +1,17 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
-import { ComponentProps } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Icon, IconName } from '@/components/gym';
 import { useTheme } from '@/components/ui';
 import { homeFor, useAuth } from '@/lib/auth';
 import type { Role } from '@/lib/types';
 
-type Icon = ComponentProps<typeof Ionicons>['name'];
+
 
 /** Tab navigator for one role group; bounces anyone who doesn't belong here. */
-export function RoleTabs({ roles, tabs }: { roles: Role[]; tabs: { name: string; title: string; icon: Icon }[] }) {
+export function RoleTabs({ roles, tabs }: { roles: Role[]; tabs: { name: string; title: string; icon: IconName }[] }) {
   const { C } = useTheme();
   // Room for Android's on-screen navigation buttons / the iPhone home bar below the tabs.
   const insets = useSafeAreaInsets();
@@ -30,9 +29,9 @@ export function RoleTabs({ roles, tabs }: { roles: Role[]; tabs: { name: string;
         tabBarStyle: {
           backgroundColor: C.card,
           borderTopColor: C.line,
-          height: 62 + insets.bottom,
+          height: 68 + insets.bottom,
           paddingTop: 6,
-          paddingBottom: Math.max(insets.bottom, 8),
+          paddingBottom: Math.max(insets.bottom, 10),
         },
         tabBarLabelStyle: { fontWeight: '800', fontSize: 11, letterSpacing: 0.3 },
       }}>
@@ -50,7 +49,7 @@ export function RoleTabs({ roles, tabs }: { roles: Role[]; tabs: { name: string;
                   borderRadius: 999,
                   backgroundColor: focused ? C.brandSoft : 'transparent',
                 }}>
-                <Ionicons name={t.icon} color={typeof color === 'string' ? color : C.muted} size={22} />
+                <Icon name={t.icon} color={typeof color === 'string' ? color : C.muted} size={23} />
               </View>
             ),
           }}

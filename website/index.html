@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>LiftLine · Gym management app for Indian gyms</title>
+  <meta name="description" content="LiftLine runs your gym from your phone: QR check-in, memberships, UPI and cash payments, WhatsApp renewal reminders, classes, trainers, workout plans and a member app your members will love. Made in India.">
+  <meta name="theme-color" content="#0B0807">
+  <meta property="og:title" content="LiftLine · Run your gym. Not registers.">
+  <meta property="og:description" content="QR check-in, renewals, UPI payments, WhatsApp reminders, classes, trainers and a member app — one app for your whole gym.">
+  <meta property="og:image" content="assets/feature-graphic.png">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+<!-- ===================================================== scrolling gym background -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-plate" viewBox="0 0 100 100"><path fill-rule="evenodd" d="M50 2a48 48 0 1 0 .01 0Zm0 39a9 9 0 1 0 .01 0Z"/><circle cx="50" cy="50" r="33" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="3"/><circle cx="50" cy="50" r="18" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="2"/></symbol>
+    <symbol id="i-dumbbell" viewBox="0 0 200 80"><rect x="48" y="34" width="104" height="12" rx="6"/><rect x="22" y="8" width="16" height="64" rx="6"/><rect x="38" y="16" width="12" height="48" rx="5"/><rect x="10" y="26" width="12" height="28" rx="4"/><rect x="162" y="8" width="16" height="64" rx="6"/><rect x="150" y="16" width="12" height="48" rx="5"/><rect x="178" y="26" width="12" height="28" rx="4"/></symbol>
+    <symbol id="i-kettle" viewBox="0 0 100 110"><path d="M30 46c-6-28 46-28 40 0" fill="none" stroke="#000" stroke-width="0"/><path fill-rule="evenodd" d="M50 6c-19 0-30 12-27 34l5 4c-11 7-18 19-18 33 0 13 6 25 15 31h50c9-6 15-18 15-31 0-14-7-26-18-33l5-4C80 18 69 6 50 6Zm0 12c11 0 17 7 16 20-5-2-10-3-16-3s-11 1-16 3c-1-13 5-20 16-20Z"/></symbol>
+    <symbol id="i-barbell" viewBox="0 0 400 90"><rect x="20" y="40" width="360" height="10" rx="5"/><rect x="44" y="5" width="20" height="80" rx="6"/><rect x="66" y="14" width="16" height="62" rx="5"/><rect x="84" y="24" width="10" height="42" rx="4"/><rect x="336" y="5" width="20" height="80" rx="6"/><rect x="318" y="14" width="16" height="62" rx="5"/><rect x="306" y="24" width="10" height="42" rx="4"/></symbol>
+    <symbol id="i-watch" viewBox="0 0 100 110"><rect x="42" y="2" width="16" height="12" rx="3"/><path fill-rule="evenodd" d="M50 16a44 44 0 1 0 .01 0Zm0 10a34 34 0 1 0 .01 0Z"/><path d="M48 60V36h4v24Z"/><circle cx="50" cy="60" r="5"/></symbol>
+    <symbol id="i-rope" viewBox="0 0 160 120"><path d="M20 20c10 80 110 80 120 0" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><rect x="10" y="0" width="20" height="34" rx="8"/><rect x="130" y="0" width="20" height="34" rx="8"/></symbol>
+    <symbol id="i-rack" viewBox="0 0 260 300"><rect x="20" y="0" width="16" height="300"/><rect x="224" y="0" width="16" height="300"/><rect x="20" y="0" width="220" height="14"/><rect x="0" y="286" width="260" height="14"/><rect x="36" y="120" width="10" height="16"/><rect x="214" y="120" width="10" height="16"/><g transform="translate(-70 88)"><use href="#i-barbell" width="400" height="90"/></g><rect x="60" y="200" width="44" height="86" rx="6"/><rect x="156" y="216" width="40" height="70" rx="6"/></symbol>
+    <symbol id="i-bench" viewBox="0 0 240 120"><rect x="0" y="40" width="240" height="22" rx="10"/><rect x="30" y="62" width="14" height="58"/><rect x="196" y="62" width="14" height="58"/><rect x="10" y="108" width="54" height="12" rx="4"/><rect x="176" y="108" width="54" height="12" rx="4"/></symbol>
+    <symbol id="i-dbrack" viewBox="0 0 300 180"><rect x="0" y="60" width="300" height="10"/><rect x="0" y="120" width="300" height="10"/><rect x="10" y="60" width="10" height="120"/><rect x="280" y="60" width="10" height="120"/><g fill-rule="evenodd"><circle cx="40" cy="48" r="14"/><circle cx="80" cy="48" r="14"/><circle cx="120" cy="46" r="16"/><circle cx="165" cy="46" r="16"/><circle cx="210" cy="44" r="18"/><circle cx="258" cy="44" r="18"/><circle cx="45" cy="106" r="16"/><circle cx="95" cy="104" r="18"/><circle cx="150" cy="104" r="18"/><circle cx="205" cy="102" r="20"/><circle cx="258" cy="102" r="20"/></g></symbol>
+    <symbol id="i-bag" viewBox="0 0 80 280"><rect x="38" y="0" width="4" height="60"/><path d="M18 60h44l-8 10H26Z"/><rect x="10" y="70" width="60" height="200" rx="26"/><rect x="10" y="110" width="60" height="6" fill="#000" fill-opacity=".3"/><rect x="10" y="230" width="60" height="6" fill="#000" fill-opacity=".3"/></symbol>
+    <symbol id="i-tread" viewBox="0 0 300 220"><path d="M0 200 L240 170 L300 186 L60 220 Z"/><rect x="220" y="40" width="12" height="140" transform="rotate(10 226 110)"/><rect x="196" y="30" width="80" height="26" rx="8"/></symbol>
+  </defs>
+</svg>
+
+<div class="scene" aria-hidden="true">
+  <div class="beams"></div>
+  <div class="words" data-speed="-0.18"><span>LIFT</span><span class="o">TRAIN</span><span>REPEAT</span><span class="o">LIFT</span></div>
+  <div class="floats">
+    <svg class="f" style="--x:6%;--y:16vh;--w:150px;--sp:.35;--rot:.06;--o:.22"><use href="#i-plate"/></svg>
+    <svg class="f" style="--x:80%;--y:62vh;--w:220px;--sp:.55;--rot:-.05;--o:.16;--blur:2px"><use href="#i-plate"/></svg>
+    <svg class="f" style="--x:62%;--y:120vh;--w:260px;--sp:.25;--rot:.03;--o:.14"><use href="#i-dumbbell"/></svg>
+    <svg class="f" style="--x:4%;--y:150vh;--w:120px;--sp:.6;--rot:.08;--o:.2"><use href="#i-kettle"/></svg>
+    <svg class="f" style="--x:72%;--y:210vh;--w:420px;--sp:.4;--rot:-.02;--o:.12;--blur:1px"><use href="#i-barbell"/></svg>
+    <svg class="f" style="--x:14%;--y:250vh;--w:180px;--sp:.3;--rot:-.07;--o:.18"><use href="#i-plate"/></svg>
+    <svg class="f" style="--x:86%;--y:300vh;--w:110px;--sp:.5;--rot:.05;--o:.22"><use href="#i-watch"/></svg>
+    <svg class="f" style="--x:40%;--y:340vh;--w:200px;--sp:.2;--rot:.02;--o:.1;--blur:3px"><use href="#i-dumbbell"/></svg>
+    <svg class="f" style="--x:8%;--y:390vh;--w:160px;--sp:.45;--rot:.04;--o:.16"><use href="#i-rope"/></svg>
+    <svg class="f" style="--x:74%;--y:440vh;--w:150px;--sp:.35;--rot:-.06;--o:.2"><use href="#i-kettle"/></svg>
+    <svg class="f" style="--x:20%;--y:500vh;--w:300px;--sp:.28;--rot:.03;--o:.12"><use href="#i-barbell"/></svg>
+    <svg class="f" style="--x:66%;--y:560vh;--w:240px;--sp:.5;--rot:-.04;--o:.15;--blur:2px"><use href="#i-plate"/></svg>
+    <svg class="f" style="--x:3%;--y:620vh;--w:180px;--sp:.38;--rot:.05;--o:.18"><use href="#i-dumbbell"/></svg>
+    <svg class="f" style="--x:82%;--y:680vh;--w:130px;--sp:.3;--rot:.07;--o:.18"><use href="#i-watch"/></svg>
+  </div>
+  <div class="grain"></div>
+</div>
+
+<!-- ===================================================== header -->
+<header class="top" id="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top" aria-label="LiftLine home">
+      <img src="assets/logo.svg" alt="" width="36" height="36">
+      <span>LIFTLINE</span>
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#day" data-i18n="nav.day">A day</a>
+      <a href="#roles" data-i18n="nav.roles">For your team</a>
+      <a href="#features" data-i18n="nav.features">Features</a>
+      <a href="#faq" data-i18n="nav.faq">Questions</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="hi" aria-pressed="false">हिं</button>
+    </div>
+    <a class="btn btn-fire btn-small" href="#download" data-i18n="nav.download">Get the app</a>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ===================================================== hero -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="kicker reveal"><span class="dot"></span><span data-i18n="hero.kicker">Gym management app · Made in India</span></p>
+        <h1 class="reveal" data-i18n="hero.title">Run your gym.<br><em>Not registers.</em></h1>
+        <p class="lead reveal" data-i18n="hero.lead">Check-ins, renewals, payments, classes, trainers and a member app your members will actually open — all in one app, in Hindi or English.</p>
+        <div class="cta-row reveal">
+          <a class="store-btn" id="hero-dl" href="#download">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.6v18.8c0 .5.5.8.9.6L20 13.2c.5-.3.5-1 0-1.3L4.9 2c-.4-.3-.9 0-.9.6Z"/></svg>
+            <span><small data-i18n="dl.small">Download for</small><b>Android</b></span>
+          </a>
+          <a class="btn btn-ghost" href="portal/" data-i18n="hero.demo">See the live demo →</a>
+        </div>
+        <ul class="chips reveal">
+          <li data-i18n="chip.qr">QR check-in</li>
+          <li data-i18n="chip.upi">UPI &amp; cash</li>
+          <li data-i18n="chip.wa">WhatsApp reminders</li>
+          <li data-i18n="chip.hi">Hindi + English</li>
+        </ul>
+      </div>
+      <div class="hero-phones" aria-hidden="true">
+        <div class="phone p-back-l"><img src="assets/shot-workout.webp" alt="" width="540" height="1168"></div>
+        <div class="phone p-back-r"><img src="assets/shot-dashboard.webp" alt="" width="540" height="1168"></div>
+        <div class="phone p-front"><img src="assets/shot-home.webp" alt="" width="540" height="1168" fetchpriority="high"></div>
+        <div class="pop pop-1"><b>🔥 8</b><span data-i18n="pop.streak">day streak</span></div>
+        <div class="pop pop-2"><b>₹1,500</b><span data-i18n="pop.paid">received · UPI</span></div>
+        <div class="pop pop-3"><b>✓</b><span data-i18n="pop.welcome">Welcome in, Rahul</span></div>
+      </div>
+    </div>
+    <svg class="floor" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <g class="far" fill="#2A1A12">
+        <use href="#i-rack" x="80" y="40" width="200" height="230"/>
+        <use href="#i-tread" x="380" y="110" width="220" height="160"/>
+        <use href="#i-dbrack" x="760" y="150" width="200" height="120"/>
+        <use href="#i-rack" x="1260" y="40" width="200" height="230"/>
+      </g>
+      <g class="near" fill="#0E0907">
+        <use href="#i-bag" x="250" y="0" width="70" height="250"/>
+        <use href="#i-bench" x="560" y="200" width="200" height="100"/>
+        <use href="#i-dbrack" x="980" y="160" width="260" height="140"/>
+        <use href="#i-kettle" x="900" y="250" width="44" height="50"/>
+        <use href="#i-kettle" x="950" y="258" width="38" height="42"/>
+        <use href="#i-bench" x="1380" y="210" width="180" height="90"/>
+        <use href="#i-plate" x="40" y="230" width="70" height="70"/>
+        <use href="#i-plate" x="100" y="244" width="56" height="56"/>
+      </g>
+      <rect y="292" width="1600" height="8" fill="#0E0907"/>
+    </svg>
+  </section>
+
+  <!-- ===================================================== marquee -->
+  <div class="marquee" aria-hidden="true">
+    <div class="track">
+      <span>QR CHECK-IN</span><span>★</span><span>RENEWALS</span><span>★</span><span>UPI PAYMENTS</span><span>★</span><span>WHATSAPP REMINDERS</span><span>★</span><span>CLASSES</span><span>★</span><span>PERSONAL TRAINING</span><span>★</span><span>WORKOUT PLANS</span><span>★</span><span>STREAKS &amp; BADGES</span><span>★</span>
+      <span>QR CHECK-IN</span><span>★</span><span>RENEWALS</span><span>★</span><span>UPI PAYMENTS</span><span>★</span><span>WHATSAPP REMINDERS</span><span>★</span><span>CLASSES</span><span>★</span><span>PERSONAL TRAINING</span><span>★</span><span>WORKOUT PLANS</span><span>★</span><span>STREAKS &amp; BADGES</span><span>★</span>
+    </div>
+  </div>
+
+  <!-- ===================================================== numbers -->
+  <section class="block numbers">
+    <div class="wrap stat-row">
+      <div class="stat reveal"><b data-count="10">0</b><span data-i18n="n.sec">seconds to check a member in</span></div>
+      <div class="stat reveal"><b data-count="1">0</b><span data-i18n="n.tap">tap to send a renewal reminder</span></div>
+      <div class="stat reveal"><b data-count="4">0</b><span data-i18n="n.roles">apps in one: owner, desk, trainer, member</span></div>
+      <div class="stat reveal"><b data-count="7">0</b><span data-i18n="n.themes">looks to match your gym's brand</span></div>
+    </div>
+  </section>
+
+  <!-- ===================================================== a day -->
+  <section class="block" id="day">
+    <div class="wrap">
+      <p class="eyebrow reveal" data-i18n="day.eyebrow">5:30 AM to 10:30 PM</p>
+      <h2 class="h2 reveal" data-i18n="day.title">A day on the gym floor, with LiftLine</h2>
+      <p class="sub reveal" id="day-now" data-i18n="day.sub">Follow the gym through a day. The highlighted moment is what's happening right now in India.</p>
+      <ol class="timeline">
+        <li class="reveal" data-from="05:30" data-to="09:30">
+          <time>5:30 AM</time>
+          <div><h3 data-i18n="day.1t">Doors open. Members scan in.</h3><p data-i18n="day.1p">Each member shows their gym pass in the app. The desk scans it and a big "Welcome in" with their streak pops up. No register, no queue.</p></div>
+        </li>
+        <li class="reveal" data-from="09:30" data-to="12:00">
+          <time>10:00 AM</time>
+          <div><h3 data-i18n="day.2t">Renewals go out on WhatsApp.</h3><p data-i18n="day.2p">LiftLine lists who expires this week, who already expired and who owes money. Tap once and WhatsApp opens with the message ready.</p></div>
+        </li>
+        <li class="reveal" data-from="12:00" data-to="17:00">
+          <time>2:00 PM</time>
+          <div><h3 data-i18n="day.3t">Payments and GST invoices.</h3><p data-i18n="day.3p">Cash, card or UPI to your own UPI ID. Part payments, discounts and a proper invoice every time. Money never passes through us.</p></div>
+        </li>
+        <li class="reveal" data-from="17:00" data-to="20:30">
+          <time>6:30 PM</time>
+          <div><h3 data-i18n="day.4t">Peak hour. Classes and PT.</h3><p data-i18n="day.4p">Members book HIIT or Zumba from their phone, with a waitlist when it's full. Trainers tick off PT sessions and update workout plans.</p></div>
+        </li>
+        <li class="reveal" data-from="20:30" data-to="23:59">
+          <time>10:30 PM</time>
+          <div><h3 data-i18n="day.5t">Lights off. Numbers in your pocket.</h3><p data-i18n="day.5p">Check-ins, revenue, dues and tomorrow's renewals on one screen. Download everything to Excel whenever you like.</p></div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===================================================== roles -->
+  <section class="block" id="roles">
+    <div class="wrap">
+      <p class="eyebrow reveal" data-i18n="roles.eyebrow">One app, four screens</p>
+      <h2 class="h2 reveal" data-i18n="roles.title">The right screen for everyone in your gym</h2>
+      <div class="tabs reveal" role="tablist" aria-label="Roles">
+        <button role="tab" aria-selected="true" aria-controls="r-owner" id="t-owner" data-i18n="roles.owner">Owner</button>
+        <button role="tab" aria-selected="false" aria-controls="r-desk" id="t-desk" tabindex="-1" data-i18n="roles.desk">Front desk</button>
+        <button role="tab" aria-selected="false" aria-controls="r-trainer" id="t-trainer" tabindex="-1" data-i18n="roles.trainer">Trainer</button>
+        <button role="tab" aria-selected="false" aria-controls="r-member" id="t-member" tabindex="-1" data-i18n="roles.member">Member</button>
+      </div>
+      <div class="panel" role="tabpanel" id="r-owner" aria-labelledby="t-owner">
+        <div class="panel-copy">
+          <h3 data-i18n="ro.t">See your whole gym at a glance.</h3>
+          <ul class="ticks">
+            <li data-i18n="ro.1">Today's check-ins, revenue, dues and renewals due this week</li>
+            <li data-i18n="ro.2">Plans, prices, discounts, freezes and GST invoices</li>
+            <li data-i18n="ro.3">Staff attendance, salaries and payroll</li>
+            <li data-i18n="ro.4">Excel reports and a full activity log of who changed what</li>
+          </ul>
+        </div>
+        <div class="phone solo"><img src="assets/shot-dashboard.webp" alt="Owner dashboard: check-ins today, revenue, UPI payments to confirm" loading="lazy" width="540" height="1168"></div>
+      </div>
+      <div class="panel" role="tabpanel" id="r-desk" aria-labelledby="t-desk" hidden>
+        <div class="panel-copy">
+          <h3 data-i18n="rd.t">Fast at the counter, even at 6 PM.</h3>
+          <ul class="ticks">
+            <li data-i18n="rd.1">Scan a member's pass or printed ID card to check them in</li>
+            <li data-i18n="rd.2">Add members, sell plans, take cash, card or UPI</li>
+            <li data-i18n="rd.3">Confirm UPI payments members say they've made</li>
+            <li data-i18n="rd.4">Send renewal and dues reminders on WhatsApp in one tap</li>
+          </ul>
+        </div>
+        <div class="phone solo"><img src="assets/shot-checkin.webp" alt="Check-in success screen welcoming a member with their streak" loading="lazy" width="540" height="1168"></div>
+      </div>
+      <div class="panel" role="tabpanel" id="r-trainer" aria-labelledby="t-trainer" hidden>
+        <div class="panel-copy">
+          <h3 data-i18n="rt.t">Coaching, not paperwork.</h3>
+          <ul class="ticks">
+            <li data-i18n="rt.1">Workout and diet plans for each member</li>
+            <li data-i18n="rt.2">Weight and body measurements with progress charts</li>
+            <li data-i18n="rt.3">PT packages: tick off each session, see what's left</li>
+            <li data-i18n="rt.4">Class rosters and attendance</li>
+          </ul>
+        </div>
+        <div class="phone solo"><img src="assets/shot-trainer.webp" alt="Trainer's personal training screen with sessions left" loading="lazy" width="540" height="1168"></div>
+      </div>
+      <div class="panel" role="tabpanel" id="r-member" aria-labelledby="t-member" hidden>
+        <div class="panel-copy">
+          <h3 data-i18n="rm.t">An app your members will open every day.</h3>
+          <ul class="ticks">
+            <li data-i18n="rm.1">A digital gym pass with a QR code that changes daily</li>
+            <li data-i18n="rm.2">Today's workout: tick each set, rest timer starts by itself</li>
+            <li data-i18n="rm.3">Streaks, badges, weight chart and days left on the plan</li>
+            <li data-i18n="rm.4">Book classes, see PT sessions, refer friends for free days</li>
+          </ul>
+        </div>
+        <div class="phone solo"><img src="assets/shot-workout.webp" alt="Member workout screen with sets ticked off and a rest timer" loading="lazy" width="540" height="1168"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== features -->
+  <section class="block" id="features">
+    <div class="wrap">
+      <p class="eyebrow reveal" data-i18n="f.eyebrow">Everything a gym needs</p>
+      <h2 class="h2 reveal" data-i18n="f.title">Built for how Indian gyms actually run</h2>
+      <div class="grid">
+        <article class="card reveal"><i>🪪</i><h3 data-i18n="f.1t">Members &amp; plans</h3><p data-i18n="f.1p">Monthly, quarterly, annual or day pass. Joining fees, discounts, freezes and full history.</p></article>
+        <article class="card reveal"><i>📲</i><h3 data-i18n="f.2t">QR check-in</h3><p data-i18n="f.2p">App pass that changes every day, plus printable PVC-size ID cards. Lost card? Reissue in a tap.</p></article>
+        <article class="card reveal"><i>💸</i><h3 data-i18n="f.3t">UPI, cash &amp; card</h3><p data-i18n="f.3p">Members pay straight to your UPI ID. Part payments, dues tracking and GST invoices.</p></article>
+        <article class="card reveal"><i>💬</i><h3 data-i18n="f.4t">WhatsApp reminders</h3><p data-i18n="f.4p">Expiring soon, expired, dues and birthday wishes — ready every morning, sent in one tap.</p></article>
+        <article class="card reveal"><i>🗓️</i><h3 data-i18n="f.5t">Classes &amp; bookings</h3><p data-i18n="f.5p">Weekly timetable, capacity limits, waitlists and attendance for Yoga, HIIT, Zumba and more.</p></article>
+        <article class="card reveal"><i>🏋️</i><h3 data-i18n="f.6t">Workouts &amp; diet</h3><p data-i18n="f.6p">Trainers build plans; members follow them with set ticks and a rest timer.</p></article>
+        <article class="card reveal"><i>🎯</i><h3 data-i18n="f.7t">Personal training</h3><p data-i18n="f.7p">Sell PT packages, assign a trainer, count sessions used and left.</p></article>
+        <article class="card reveal"><i>🔥</i><h3 data-i18n="f.8t">Streaks, badges &amp; referrals</h3><p data-i18n="f.8p">Members come back for their streak. Referrals earn free days automatically.</p></article>
+        <article class="card reveal"><i>👥</i><h3 data-i18n="f.9t">Staff &amp; payroll</h3><p data-i18n="f.9p">Roles with the right permissions, staff attendance, salaries and monthly payroll.</p></article>
+        <article class="card reveal"><i>📈</i><h3 data-i18n="f.10t">Reports &amp; leads</h3><p data-i18n="f.10p">Excel exports, enquiry follow-ups and an activity log of every important change.</p></article>
+        <article class="card reveal"><i>🎨</i><h3 data-i18n="f.11t">Your gym, your look</h3><p data-i18n="f.11p">Seven themes, dark and light. Set one for the whole gym; members can pick their own.</p></article>
+        <article class="card reveal"><i>📥</i><h3 data-i18n="f.12t">Start from Excel</h3><p data-i18n="f.12p">Import your existing member list in minutes. We check every row before anything is saved.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== showcase strip -->
+  <section class="block showcase">
+    <div class="wrap">
+      <p class="eyebrow reveal" data-i18n="s.eyebrow">Swipe through</p>
+      <h2 class="h2 reveal" data-i18n="s.title">Looks like a gym app. Because it is one.</h2>
+    </div>
+    <div class="strip" tabindex="0" aria-label="App screens">
+      <figure><div class="phone"><img src="assets/shot-home.webp" alt="Member home with gym pass" loading="lazy" width="540" height="1168"></div><figcaption data-i18n="s.1">Gym pass &amp; days left</figcaption></figure>
+      <figure><div class="phone"><img src="assets/shot-workout.webp" alt="Workout with rest timer" loading="lazy" width="540" height="1168"></div><figcaption data-i18n="s.2">Workout with rest timer</figcaption></figure>
+      <figure><div class="phone"><img src="assets/shot-progress.webp" alt="Progress chart and badges" loading="lazy" width="540" height="1168"></div><figcaption data-i18n="s.3">Progress &amp; badges</figcaption></figure>
+      <figure><div class="phone"><img src="assets/shot-classes.webp" alt="Class booking" loading="lazy" width="540" height="1168"></div><figcaption data-i18n="s.4">Book classes</figcaption></figure>
+      <figure><div class="phone"><img src="assets/shot-dark.webp" alt="Midnight dark theme" loading="lazy" width="540" height="1168"></div><figcaption data-i18n="s.5">Midnight theme</figcaption></figure>
+      <figure><div class="phone"><img src="assets/shot-iron.webp" alt="Iron dark theme" loading="lazy" width="540" height="1168"></div><figcaption data-i18n="s.6">Iron theme</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- ===================================================== portal -->
+  <section class="block">
+    <div class="wrap portal-row">
+      <div class="reveal">
+        <p class="eyebrow" data-i18n="p.eyebrow">Plus a web portal</p>
+        <h2 class="h2" data-i18n="p.title">Big screen at the counter</h2>
+        <p class="sub" data-i18n="p.sub">Everything in the app, on any computer at your desk: member lists, dues, class timetable, payroll and printable ID cards for the whole gym.</p>
+        <a class="btn btn-ghost" href="portal/" data-i18n="p.cta">Open the demo portal →</a>
+      </div>
+      <div class="laptop reveal"><div class="screen"><img src="assets/shot-portal.webp" alt="LiftLine web portal: payments and dues" loading="lazy" width="1200" height="744"></div><div class="base"></div></div>
+    </div>
+  </section>
+
+  <!-- ===================================================== start -->
+  <section class="block">
+    <div class="wrap">
+      <p class="eyebrow reveal" data-i18n="st.eyebrow">No training needed</p>
+      <h2 class="h2 reveal" data-i18n="st.title">Up and running in a day</h2>
+      <ol class="steps">
+        <li class="reveal"><b>1</b><h3 data-i18n="st.1t">Talk to us</h3><p data-i18n="st.1p">We set up your gym, plans and prices with you.</p></li>
+        <li class="reveal"><b>2</b><h3 data-i18n="st.2t">Bring your members</h3><p data-i18n="st.2p">Upload your Excel list, or add members at the desk.</p></li>
+        <li class="reveal"><b>3</b><h3 data-i18n="st.3t">Share the app</h3><p data-i18n="st.3p">Members log in with their phone number and get their pass.</p></li>
+        <li class="reveal"><b>4</b><h3 data-i18n="st.4t">Lift</h3><p data-i18n="st.4p">Scan, renew, remind. Your registers can retire.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===================================================== download -->
+  <section class="block" id="download">
+    <div class="wrap dl">
+      <div class="dl-copy reveal">
+        <p class="eyebrow" data-i18n="dl.eyebrow">Free download</p>
+        <h2 class="h2" data-i18n="dl.title">Get LiftLine for Android</h2>
+        <p class="sub" data-i18n="dl.sub">One app for owners, staff, trainers and members. Your gym gives you your login.</p>
+        <div class="cta-row">
+          <a class="store-btn big" id="dl-btn" href="https://github.com/JavedRNC/LiftLine/releases/download/android-latest/LiftLine.apk" download>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.6v18.8c0 .5.5.8.9.6L20 13.2c.5-.3.5-1 0-1.3L4.9 2c-.4-.3-.9 0-.9.6Z"/></svg>
+            <span><small id="dl-small" data-i18n="dl.now">Download now</small><b id="dl-label">LiftLine for Android</b></span>
+          </a>
+          <span class="soon" id="play-soon" data-i18n="dl.soon">Google Play · coming soon</span>
+        </div>
+        <p class="build" id="build"></p>
+        <details class="howto">
+          <summary data-i18n="dl.how">How to install</summary>
+          <ol>
+            <li data-i18n="dl.h1">Open this page on your Android phone and tap the download button.</li>
+            <li data-i18n="dl.h2">Open the downloaded file. If asked, allow your browser to install apps.</li>
+            <li data-i18n="dl.h3">If Play Protect warns you, tap "Install anyway" — it warns because the app isn't on Google Play yet.</li>
+          </ol>
+        </details>
+        <p class="ios" data-i18n="dl.ios">On iPhone? Use the web portal for now — the iPhone app is on the way.</p>
+      </div>
+      <div class="qr reveal">
+        <img src="assets/download-qr.svg" alt="QR code to download the LiftLine Android app" width="220" height="220">
+        <span data-i18n="dl.scan">Scan with your phone camera</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== faq -->
+  <section class="block" id="faq">
+    <div class="wrap narrow">
+      <p class="eyebrow reveal" data-i18n="q.eyebrow">Good questions</p>
+      <h2 class="h2 reveal" data-i18n="q.title">What gym owners ask us</h2>
+      <details class="reveal"><summary data-i18n="q.1q">Is my members' data safe?</summary><p data-i18n="q.1a">Every gym's data is kept separate and travels encrypted. Passwords are never stored in readable form, staff only see what their role allows, and every important change is logged. We never sell data or show ads. Read the <a href="privacy.html">privacy policy</a>.</p></details>
+      <details class="reveal"><summary data-i18n="q.2q">Do payments go through LiftLine?</summary><p data-i18n="q.2a">No. Members pay you directly — cash, card, or UPI to your own UPI ID. LiftLine just records it and makes the invoice.</p></details>
+      <details class="reveal"><summary data-i18n="q.3q">Do my members need to install anything?</summary><p data-i18n="q.3a">It's optional. Members who install the app get their gym pass, workouts, streaks and class booking. Members who don't can still be checked in from the desk.</p></details>
+      <details class="reveal"><summary data-i18n="q.4q">Can I move from my register or Excel sheet?</summary><p data-i18n="q.4a">Yes. Upload your Excel sheet and LiftLine checks every row and shows you what it will add before saving anything.</p></details>
+      <details class="reveal"><summary data-i18n="q.5q">Does it work in Hindi?</summary><p data-i18n="q.5a">Yes. The member app switches between Hindi and English with one tap.</p></details>
+      <details class="reveal"><summary data-i18n="q.6q">What about iPhone?</summary><p data-i18n="q.6a">Owners and staff can use the web portal on any computer or iPhone browser today. The iPhone app is coming.</p></details>
+      <details class="reveal"><summary data-i18n="q.7q">How much does it cost?</summary><p data-i18n="q.7a">We're onboarding our first gyms now. Write to us and we'll set you up and talk pricing that works for your size.</p></details>
+    </div>
+  </section>
+
+  <!-- ===================================================== final cta -->
+  <section class="block final">
+    <div class="wrap final-in reveal">
+      <h2 data-i18n="end.title">Ready to lift your gym?</h2>
+      <p data-i18n="end.sub">See LiftLine running a real-looking gym, then try it with yours.</p>
+      <div class="cta-row center">
+        <a class="btn btn-fire" href="mailto:javedansarirnc@gmail.com?subject=LiftLine%20demo%20for%20my%20gym" data-i18n="end.mail">Book a free demo</a>
+        <a class="btn btn-ghost" href="#download" data-i18n="end.dl">Download the app</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <a class="brand" href="#top"><img src="assets/logo.svg" alt="" width="28" height="28"><span>LIFTLINE</span></a>
+    <p class="foot-links">
+      <a href="#features" data-i18n="nav.features">Features</a>
+      <a href="#download" data-i18n="nav.download">Get the app</a>
+      <a href="privacy.html" data-i18n="foot.privacy">Privacy</a>
+      <a href="terms.html" data-i18n="foot.terms">Terms</a>
+      <a href="delete-account.html" data-i18n="foot.delete">Delete account</a>
+      <a href="https://github.com/JavedRNC/LiftLine/releases/tag/android-latest" data-i18n="foot.rel">Release notes</a>
+      <a href="mailto:javedansarirnc@gmail.com" data-i18n="foot.contact">Contact</a>
+    </p>
+    <p class="fine" data-i18n="foot.fine">© 2026 LiftLine · Made by Javed in Farrukhabad, India</p>
+  </div>
+</footer>
+
+<script src="i18n.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

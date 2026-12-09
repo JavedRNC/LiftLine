@@ -106,6 +106,12 @@ class StaffOut(ORM):
     active: bool
 
 
+class PasswordResetOut(BaseModel):
+    login_id: str
+    name: str
+    temp_password: str
+
+
 class StaffCreated(BaseModel):
     staff: StaffOut
     temp_password: str

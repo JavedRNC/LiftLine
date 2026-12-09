@@ -1,0 +1,11 @@
+/* Self-hosted fonts (SIL Open Font License — see fonts/LICENSE-*.txt). No third-party requests. */
+@font-face { font-family: "Bebas Neue"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(fonts/bebas-neue-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(fonts/inter-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap;
+  src: url(fonts/inter-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url(fonts/inter-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 800; font-display: swap;
+  src: url(fonts/inter-latin-800-normal.woff2) format("woff2"); }

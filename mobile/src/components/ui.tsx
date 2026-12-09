@@ -15,7 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
 
-import { DISPLAY, PressScale } from '@/components/gym';
+import { DISPLAY, Icon, PressScale } from '@/components/gym';
 import { Palette, THEMES, ThemeId, THEME_IDS, useThemeCtx } from '@/lib/theme';
 
 const cache = new Map<string, ReturnType<typeof makeStyles>>();
@@ -157,12 +157,32 @@ export function Button({
   );
 }
 
-export function Field({ label, ...props }: TextInputProps & { label: string }) {
+export function Field({ label, secureTextEntry, ...props }: TextInputProps & { label: string }) {
   const { C, s } = useTheme();
+  const [show, setShow] = useState(false);
   return (
     <View style={{ marginBottom: 12 }}>
       <Text style={s.label}>{label}</Text>
-      <TextInput placeholderTextColor={C.muted} style={s.input} {...props} />
+      <View style={{ justifyContent: 'center' }}>
+        <TextInput
+          placeholderTextColor={C.muted}
+          style={[s.input, secureTextEntry ? { paddingRight: 52 } : null]}
+          secureTextEntry={secureTextEntry && !show}
+          autoCapitalize={secureTextEntry ? 'none' : props.autoCapitalize}
+          autoCorrect={secureTextEntry ? false : props.autoCorrect}
+          {...props}
+        />
+        {secureTextEntry ? (
+          <Pressable
+            onPress={() => setShow((v) => !v)}
+            accessibilityRole="button"
+            accessibilityLabel={show ? 'Hide password' : 'Show password'}
+            hitSlop={10}
+            style={{ position: 'absolute', right: 6, height: 44, width: 44, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name={show ? 'eye-off-outline' : 'eye-outline'} size={22} color={C.muted} />
+          </Pressable>
+        ) : null}
+      </View>
     </View>
   );
 }

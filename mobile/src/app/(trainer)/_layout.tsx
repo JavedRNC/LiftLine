@@ -7,10 +7,10 @@ export default function TrainerLayout() {
     <RoleTabs
       roles={['trainer']}
       tabs={[
-        { name: 'trainees', title: t('myMembers'), icon: 'people' },
-        { name: 'pt', title: 'PT', icon: 'barbell' },
-        { name: 'teaching', title: t('classes'), icon: 'calendar' },
-        { name: 'account', title: t('profile'), icon: 'person' },
+        { name: 'trainees', title: t('myMembers'), icon: 'account-group' },
+        { name: 'pt', title: 'PT', icon: 'dumbbell' },
+        { name: 'teaching', title: t('classes'), icon: 'calendar-month' },
+        { name: 'account', title: t('profile'), icon: 'account-circle' },
       ]}
     />
   );

@@ -65,14 +65,39 @@ export function Button({ kind = "primary", small, className, onClick, children, 
   );
 }
 
-export function Input({ label, className, ...props }: InputHTMLAttributes<HTMLInputElement> & { label?: string }) {
+export function Input({ label, className, type, ...props }: InputHTMLAttributes<HTMLInputElement> & { label?: string }) {
+  const [show, setShow] = useState(false);
+  const secret = type === "password";
   return (
     <label className={cx("block text-sm", className)}>
       {label ? <span className="mb-1 block font-semibold text-gray-600">{label}</span> : null}
-      <input
-        className="w-full rounded-lg border border-gray-300 bg-surface px-3 py-2 text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
-        {...props}
-      />
+      <span className="relative block">
+        <input
+          className={cx(
+            "w-full rounded-lg border border-gray-300 bg-surface px-3 py-2 text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand/20",
+            secret && "pr-11",
+          )}
+          type={secret && show ? "text" : type}
+          {...props}
+        />
+        {secret ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              setShow((v) => !v);
+            }}
+            aria-label={show ? "Hide password" : "Show password"}
+            title={show ? "Hide password" : "Show password"}
+            className="absolute inset-y-0 right-0 grid w-11 place-items-center text-gray-500 hover:text-brand">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+              <circle cx="12" cy="12" r="3" />
+              {show ? <path d="M3 3l18 18" /> : null}
+            </svg>
+          </button>
+        ) : null}
+      </span>
     </label>
   );
 }

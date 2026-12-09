@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { DISPLAY, Hero } from '@/components/gym';
+import { DISPLAY, Hero, Icon, PressScale } from '@/components/gym';
 
 import { Button, Card, ErrorText, H2, ThemePicker, useTheme } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -16,13 +16,44 @@ const ROLE_LABEL: Record<string, string> = {
 /** Dark banner with the person's initials, name and role. */
 export function ProfileHero() {
   const { C } = useTheme();
-  const { me, gym } = useAuth();
+  const { t } = useI18n();
+  const router = useRouter();
+  const { me, gym, logout } = useAuth();
   const initials = (me?.name ?? '?').split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('');
   return (
     <Hero
       kicker={gym?.name}
       title={me?.name ?? ''}
-      subtitle={`${ROLE_LABEL[me?.role ?? ''] ?? me?.role ?? ''} · ${me?.login_id ?? ''}`}
+      subtitle={
+        <View style={{ alignItems: 'flex-start' }}>
+          <Text style={{ color: 'rgba(255,255,255,0.72)', fontSize: 15, marginTop: 2 }}>
+            {`${ROLE_LABEL[me?.role ?? ''] ?? me?.role ?? ''} · ${me?.login_id ?? ''}`}
+          </Text>
+          <PressScale
+            haptic="medium"
+            accessibilityRole="button"
+            accessibilityLabel={t('logout')}
+            onPress={async () => {
+              await logout();
+              router.replace('/login');
+            }}
+            style={{
+              marginTop: 12,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 6,
+              paddingHorizontal: 14,
+              paddingVertical: 8,
+              borderRadius: 999,
+              backgroundColor: 'rgba(255,255,255,0.12)',
+              borderWidth: 1,
+              borderColor: 'rgba(255,255,255,0.22)',
+            }}>
+            <Icon name="logout" size={18} color="#FFF" />
+            <Text style={{ color: '#FFF', fontWeight: '800' }}>{t('logout')}</Text>
+          </PressScale>
+        </View>
+      }
       right={
         <View style={{ width: 76, height: 76, borderRadius: 38, borderWidth: 3, borderColor: C.brand, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.08)' }}>
           <Text style={{ fontFamily: DISPLAY, fontSize: 34, color: '#FFF' }}>{initials}</Text>

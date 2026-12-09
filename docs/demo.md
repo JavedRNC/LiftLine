@@ -5,7 +5,8 @@ A free demo of LiftLine with a realistic, busy gym (**Iron Zone Fitness**) for s
 | Piece | Where it runs | Cost |
 |---|---|---|
 | API + showcase data | Render free web service `liftline-demo` (from `render.yaml`) | Free |
-| Web portal | GitHub Pages: `https://javedrnc.github.io/LiftLine/` | Free |
+| Website | GitHub Pages: `https://javedrnc.github.io/LiftLine/` | Free |
+| Web portal | GitHub Pages: `https://javedrnc.github.io/LiftLine/portal/` | Free |
 | Phone app | APK from GitHub Releases → `android-latest` | Free |
 
 No database account is needed: the demo keeps its data in a SQLite file and rebuilds the
@@ -21,11 +22,11 @@ before a meeting). Anything a prospect changes is undone on the next restart.
    `https://liftline-demo.onrender.com/` shows `{"ok": true…}`.
    If Render gives the service a different address, set it in GitHub (step 3).
 2. **GitHub Pages** — repo **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-   Then **Actions → portal-pages → Run workflow** once. The portal appears at
-   `https://javedrnc.github.io/LiftLine/`.
+   Then **Actions → site-pages → Run workflow** once. The portal appears at
+   `https://javedrnc.github.io/LiftLine/portal/`.
 3. *(Only if Render's address differs from `liftline-demo.onrender.com`)* — repo **Settings →
    Secrets and variables → Actions → Variables**: add `LIFTLINE_DEMO_API_URL` (portal) and
-   `LIFTLINE_API_URL` (APK) with the real address, then re-run **portal-pages** and **android-apk**;
+   `LIFTLINE_API_URL` (APK) with the real address, then re-run **site-pages** and **android-apk**;
    and in Render change `PUBLIC_BASE_URL` to it.
 4. **Phone** — install the APK from the `android-latest` release.
 

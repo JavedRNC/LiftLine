@@ -7,11 +7,11 @@ export default function StaffLayout() {
     <RoleTabs
       roles={['owner', 'manager', 'front_desk']}
       tabs={[
-        { name: 'dashboard', title: t('dashboard'), icon: 'stats-chart' },
-        { name: 'members', title: t('members'), icon: 'people' },
-        { name: 'checkin', title: t('checkIn'), icon: 'qr-code' },
-        { name: 'reminders', title: t('reminders'), icon: 'logo-whatsapp' },
-        { name: 'more', title: t('more'), icon: 'menu' },
+        { name: 'dashboard', title: t('dashboard'), icon: 'view-dashboard' },
+        { name: 'members', title: t('members'), icon: 'account-group' },
+        { name: 'checkin', title: t('checkIn'), icon: 'qrcode-scan' },
+        { name: 'reminders', title: t('reminders'), icon: 'whatsapp' },
+        { name: 'more', title: t('more'), icon: 'dots-horizontal-circle' },
       ]}
     />
   );

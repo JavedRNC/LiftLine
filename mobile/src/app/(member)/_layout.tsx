@@ -7,11 +7,11 @@ export default function MemberLayout() {
     <RoleTabs
       roles={['member']}
       tabs={[
-        { name: 'home', title: t('home'), icon: 'home' },
-        { name: 'book', title: t('classes'), icon: 'calendar' },
-        { name: 'programs', title: t('plans'), icon: 'barbell' },
-        { name: 'progress', title: t('progress'), icon: 'trending-up' },
-        { name: 'me', title: t('profile'), icon: 'person' },
+        { name: 'home', title: t('home'), icon: 'home-variant' },
+        { name: 'book', title: t('classes'), icon: 'calendar-month' },
+        { name: 'programs', title: t('plans'), icon: 'dumbbell' },
+        { name: 'progress', title: t('progress'), icon: 'chart-line' },
+        { name: 'me', title: t('profile'), icon: 'account-circle' },
       ]}
     />
   );

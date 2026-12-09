@@ -51,6 +51,13 @@ export default function LoginPage() {
         <Input label="Gym code" value={gymCode} onChange={(e) => setGymCode(e.target.value)} placeholder="Leave empty for platform admin" autoCapitalize="none" />
         <Input label="Login ID" value={loginId} onChange={(e) => setLoginId(e.target.value)} required autoComplete="username" />
         <Input label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
+        <details className="text-sm text-gray-500">
+          <summary className="cursor-pointer font-semibold text-brand">Forgot password?</summary>
+          <p className="mt-1">
+            Ask your gym owner to reset it — you&apos;ll get a temporary password and choose a new one when you sign in. Gym owners: write to{" "}
+            <a className="text-brand" href="mailto:javedansarirnc@gmail.com?subject=Reset%20my%20LiftLine%20owner%20password">LiftLine support</a>.
+          </p>
+        </details>
         <label className="flex items-center gap-2 text-sm text-gray-600">
           <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /> Keep me signed in on this computer
         </label>

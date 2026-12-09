@@ -1,5 +1,6 @@
 """Gym-scoped resources: staff, plans, members, memberships, payments, check-ins, dashboard, me."""
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -10,13 +11,14 @@ from ..models import CheckIn, Member, Membership, MembershipPlan, Payment, User
 from ..schemas import (
     CheckInIn, CheckInOut, DashboardOut, MemberCreate, MemberCreated, MemberDetail, MemberOut,
     MembershipOut, MembershipSell, MemberUpdate, Page, PaymentIn, PaymentOut, PlanIn, PlanOut,
-    StaffCreate, StaffCreated, StaffOut,
+    PasswordResetOut, StaffCreate, StaffCreated, StaffOut,
 )
 from ..services import checkins as checkin_svc
 from ..services import dashboard as dash_svc
 from ..services import gyms as gym_svc
 from ..services import members as member_svc
 from ..services import memberships as ms_svc
+from ..services import passwords as pw_svc
 from ..services import payments as pay_svc
 from ..services.common import gym_of, gym_today
 from ..tenancy import get_scoped_or_404, scoped
@@ -38,6 +40,56 @@ def create_staff(body: StaffCreate, request: Request,
                  user: User = Depends(require("staff:manage")), db: Session = Depends(get_db)):
     staff, temp = gym_svc.create_staff(db, request, user, body)
     return StaffCreated(staff=StaffOut.model_validate(staff), temp_password=temp)
+
+
+class StaffActiveIn(BaseModel):
+    active: bool
+
+
+@router.put("/staff/{staff_id}/active", response_model=StaffOut)
+def set_staff_active(staff_id: int, body: StaffActiveIn, request: Request,
+                     user: User = Depends(require("staff:manage")), db: Session = Depends(get_db)):
+    """Remove (or restore) a staff member's access, e.g. when they leave. Takes effect at once:
+    every request checks the account is active. History stays attached to their name."""
+    target = get_scoped_or_404(db, User, staff_id, user)
+    if target.role == "member":
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
+    if target.id == user.id:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "You can't remove your own access")
+    if target.role == "owner":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "An owner's access can't be removed here")
+    target.active = body.active
+    if body.active:
+        target.failed_logins = 0
+        target.locked_until = None
+    audit(db, request, user, "staff.activate" if body.active else "staff.deactivate", "user", target.id,
+          {"login_id": target.login_id})
+    db.commit()
+    db.refresh(target)
+    return target
+
+
+@router.post("/staff/{staff_id}/reset-password", response_model=PasswordResetOut)
+def reset_staff_password(staff_id: int, request: Request,
+                         user: User = Depends(require("staff:manage")), db: Session = Depends(get_db)):
+    target = get_scoped_or_404(db, User, staff_id, user)
+    if target.role == "member":
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
+    pw_svc.check_gym_reset(user, target)
+    temp = pw_svc.reset(db, request, user, target)
+    return PasswordResetOut(login_id=target.login_id, name=target.name, temp_password=temp)
+
+
+@router.post("/members/{member_id}/reset-password", response_model=PasswordResetOut)
+def reset_member_password(member_id: int, request: Request,
+                          user: User = Depends(require("staff:manage")), db: Session = Depends(get_db)):
+    member = get_scoped_or_404(db, Member, member_id, user)
+    target = db.get(User, member.user_id) if member.user_id else None
+    if target is None or not target.active or member.deleted_at is not None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "This member has no app login")
+    pw_svc.check_gym_reset(user, target)
+    temp = pw_svc.reset(db, request, user, target)
+    return PasswordResetOut(login_id=target.login_id, name=member.name, temp_password=temp)
 
 
 # ---------------------------------------------------------------- plans

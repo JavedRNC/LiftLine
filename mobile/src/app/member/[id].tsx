@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Share, Text } from 'react-native';
 
+import { ResetPassword } from '@/components/reset';
 import { Badge, Button, Card, Chips, ErrorText, Field, H1, H2, Loading, Muted, Row, Screen, useLoad, useTheme } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -94,6 +95,12 @@ export default function MemberScreen() {
           <Muted>{t('noMembership')}</Muted>
         )}
       </Card>
+      {can('staff:manage') && m.active ? (
+        <Card>
+          <H2>{t('appLogin')}</H2>
+          <ResetPassword path={`/members/${m.id}/reset-password`} name={m.name} phone={m.phone} />
+        </Card>
+      ) : null}
 
       {owing && can('payments:take') ? (
         <Card style={{ borderLeftWidth: 4, borderLeftColor: C.warn }}>

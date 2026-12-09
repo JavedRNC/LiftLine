@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 
+import { ResetResult, TempPasswordCard } from "@/components/temp-password";
 import { Alert, Badge, Button, Input, Loading, Modal, PageTitle, Select, Table, Td, useAction, useLoad } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -12,6 +13,7 @@ export default function AdminPage() {
   const act = useAction();
   const [open, setOpen] = useState(false);
   const [creds, setCreds] = useState<string | null>(null);
+  const [reset, setReset] = useState<(ResetResult & { gym: string }) | null>(null);
   const [f, setF] = useState({ code: "", name: "", phone: "", owner_login_id: "", owner_name: "", saas_plan_code: "starter" });
 
   if (me?.role !== "super_admin") return <Alert error="Platform admins only" />;
@@ -21,6 +23,7 @@ export default function AdminPage() {
         <Button onClick={() => setOpen(true)}>+ Onboard gym</Button>
       </PageTitle>
       <Alert error={error ?? act.error} ok={act.ok} />
+      {reset ? <TempPasswordCard result={reset} gymCode={reset.gym} onClose={() => setReset(null)} /> : null}
       {!data ? (
         <Loading />
       ) : (
@@ -42,6 +45,13 @@ export default function AdminPage() {
                 <Button small kind="secondary"
                   onClick={() => act.run(async () => { await api.patch(`/admin/gyms/${g.id}`, { saas_plan_code: g.saas_plan_code === "pro" ? "starter" : "pro" }); await reload(); })}>
                   Switch plan
+                </Button>
+                <Button small kind="secondary"
+                  onClick={() => {
+                    if (!confirm(`Reset the owner's password for ${g.name}? They'll be signed out and get a temporary password.`)) return;
+                    act.run(async () => setReset({ ...(await api.post<ResetResult>(`/admin/gyms/${g.id}/reset-owner-password`, {})), gym: g.code }));
+                  }}>
+                  Reset owner password
                 </Button>
               </Td>
             </tr>
