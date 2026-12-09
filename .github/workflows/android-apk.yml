@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 60
     env:
       # Server the app talks to. Override with a repo variable LIFTLINE_API_URL if the server lives elsewhere.
-      EXPO_PUBLIC_API_URL: ${{ vars.LIFTLINE_API_URL || 'https://liftline-api.onrender.com' }}
+      EXPO_PUBLIC_API_URL: ${{ vars.LIFTLINE_API_URL || 'https://liftline-demo.onrender.com' }}
     defaults:
       run:
         working-directory: mobile

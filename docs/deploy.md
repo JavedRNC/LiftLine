@@ -43,3 +43,6 @@ Create a free Cloudinary account and set `CLOUDINARY_URL`.
 - Run `tools/loadtest.py` against the test service at the expected morning peak.
 - Size the Render plan so login (bcrypt) keeps up — ≥1 vCPU for hundreds of logins at once.
 - Turn on Neon backups / point-in-time restore.
+
+> **Just want a demo?** See [demo.md](demo.md) — one free Render service, no database account.
+> The production steps below use `deploy/render-prod.yaml` (copy it to the repo root as `render.yaml`).

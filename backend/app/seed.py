@@ -70,6 +70,15 @@ def seed_demo(db: Session, s: Settings) -> None:
     if not s.demo_password:
         return  # no demo logins without an explicit DEMO_PASSWORD from env
     pw = hash_password(s.demo_password)
+    has_members = db.scalar(select(Member.id).where(Member.gym_id == gym.id).limit(1))
+    if s.demo_showcase and not has_members:
+        # brand-new demo gym: fill it with a realistic, busy gym for showcasing
+        from . import showcase
+        from .services.common import gym_today
+        db.flush()
+        showcase.reset(db, gym)  # drops the bare plans created above; the showcase brings its own
+        showcase.build(db, gym, pw, gym_today(gym))
+        return
     for login_id, role, name in [("owner", "owner", "Demo Owner"),
                                  ("manager", "manager", "Demo Manager"),
                                  ("desk", "front_desk", "Demo Front Desk"),

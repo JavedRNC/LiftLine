@@ -1,0 +1,42 @@
+# PRODUCTION blueprint (for later). To use it: copy to the repo root as render.yaml. Database lives on Neon.
+# Copy this file to the repo root as render.yaml first (replacing the demo one), then Dashboard → New → Blueprint → pick this repo. Every secret below is `sync: false`:
+# Render asks for its value once and never stores it in the repo.
+services:
+  - type: web
+    name: liftline-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free            # change to starter (~$7/mo) before launch: no spin-down
+    branch: main
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: ENV
+        value: prod
+      - key: TRUST_PROXY
+        value: "true"
+      - key: BEHIND_CLOUDFLARE
+        value: "false"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false       # Neon connection string (…?sslmode=require)
+      - key: ENCRYPTION_KEY
+        sync: false       # Fernet key — set once, never change
+      - key: CRON_TOKEN
+        generateValue: true
+      - key: PUBLIC_BASE_URL
+        sync: false       # e.g. https://liftline-api.onrender.com
+      - key: CORS_ORIGINS
+        sync: false       # e.g. https://admin.getliftline.in
+      - key: SUPERADMIN_LOGIN
+        sync: false
+      - key: SUPERADMIN_PASSWORD
+        sync: false
+      - key: WHATSAPP_TOKEN
+        sync: false
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false

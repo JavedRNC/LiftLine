@@ -31,6 +31,7 @@ def client(tmp_path, monkeypatch):
         "SUPERADMIN_PASSWORD": ROOT_PW,
         "SEED_DEMO": "true",
         "DEMO_PASSWORD": DEMO_PW,
+        "DEMO_SHOWCASE": "false",  # tests use the small fixed demo gym; test_showcase builds its own
         "CORS_ORIGINS": "http://localhost:3000",
         "CRON_TOKEN": "cron-test-token",
         "TRUST_PROXY": "true",  # tests exercise the proxy path

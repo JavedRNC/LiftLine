@@ -1,42 +1,38 @@
-# Render Blueprint — API service. Database lives on Neon (set DATABASE_URL by hand).
-# Dashboard → New → Blueprint → pick this repo. Every secret below is `sync: false`:
-# Render asks for its value once and never stores it in the repo.
+# Render Blueprint — LiftLine DEMO server (showcase gym for sales demos).
+# Render dashboard → New → Blueprint → pick this repo → it asks for DEMO_PASSWORD → Apply.
+#
+# No database account needed: the demo keeps its data in a local SQLite file, and every time
+# the server starts (free instances sleep after 15 idle minutes) it rebuilds the showcase gym
+# with fresh dates. Anything a prospect changes is undone on the next start.
+# Production uses deploy/render-prod.yaml (Postgres on Neon) — not this file.
 services:
   - type: web
-    name: liftline-api
+    name: liftline-demo
     runtime: docker
     rootDir: backend
     dockerfilePath: ./Dockerfile
-    plan: free            # change to starter (~$7/mo) before launch: no spin-down
-    branch: main
+    plan: free
+    branch: dev
     healthCheckPath: /
     autoDeploy: true
     envVars:
       - key: ENV
-        value: prod
-      - key: TRUST_PROXY
+        value: test
+      - key: DATABASE_URL
+        value: sqlite:////tmp/liftline-demo.db
+      - key: SEED_DEMO
         value: "true"
-      - key: BEHIND_CLOUDFLARE
-        value: "false"
+      - key: DEMO_REFRESH
+        value: "true"
+      - key: DEMO_PASSWORD
+        sync: false       # you choose it; all demo logins use it
       - key: SECRET_KEY
         generateValue: true
-      - key: DATABASE_URL
-        sync: false       # Neon connection string (…?sslmode=require)
-      - key: ENCRYPTION_KEY
-        sync: false       # Fernet key — set once, never change
       - key: CRON_TOKEN
         generateValue: true
+      - key: TRUST_PROXY
+        value: "true"
       - key: PUBLIC_BASE_URL
-        sync: false       # e.g. https://liftline-api.onrender.com
+        value: https://liftline-demo.onrender.com
       - key: CORS_ORIGINS
-        sync: false       # e.g. https://admin.getliftline.in
-      - key: SUPERADMIN_LOGIN
-        sync: false
-      - key: SUPERADMIN_PASSWORD
-        sync: false
-      - key: WHATSAPP_TOKEN
-        sync: false
-      - key: WHATSAPP_PHONE_NUMBER_ID
-        sync: false
-      - key: CLOUDINARY_URL
-        sync: false
+        value: https://javedrnc.github.io

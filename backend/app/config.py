@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     admin_reset_password: str | None = None  # set, boot once, then REMOVE the var
     seed_demo: bool = False
     demo_password: str | None = None
+    # with SEED_DEMO: fill a new demo gym with ~14 months of realistic data (members, payments, classes…)
+    demo_showcase: bool = True
+    # with SEED_DEMO: wipe and rebuild the showcase gym in every daily job, so dates stay current
+    demo_refresh: bool = False
 
     # Public URL of this API (used in payment links sent to members)
     public_base_url: str = "http://localhost:8000"

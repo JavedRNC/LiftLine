@@ -1,4 +1,6 @@
 "use client";
+
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 
@@ -76,7 +78,7 @@ function MemberView() {
         Member no. <b>{m.member_no ?? "-"}</b> · {stats.total_visits} visits · {stats.visits_this_month} this month ·
         🔥 {stats.current_streak}-day streak (best {stats.longest_streak})
         {referral.code ? <> · referral code <b className="font-mono">{referral.code}</b> ({referral.joined} joined, {referral.days_earned} days earned)</> : null}
-        {referral.referred_by ? <> · referred by <a className="text-brand" href={`/members/view/?id=${referral.referred_by.id}`}>{referral.referred_by.name}</a></> : null}
+        {referral.referred_by ? <> · referred by <Link className="text-brand" href={`/members/view/?id=${referral.referred_by.id}`}>{referral.referred_by.name}</Link></> : null}
       </p>
       <div className="grid gap-4 md:grid-cols-2">
         <Profile m={m} onSaved={reload} canEdit={can("members:edit")} />
@@ -441,7 +443,7 @@ function CardSection({ memberId, run }: { memberId: number; run: Run }) {
           <p>The member&apos;s app shows a card with a QR that changes daily. A printed card has its own QR, which works until reissued.</p>
           <div className="flex flex-wrap gap-2">
             <Button kind="secondary" onClick={async () => setCard((await api.post<CardData[]>("/cards", { member_ids: [memberId] }))[0])}>Preview</Button>
-            <a className="rounded-lg bg-brand px-4 py-2 font-semibold text-on-brand" href={`/cards/?ids=${memberId}`} target="_blank" rel="noopener">Print card</a>
+            <Link className="rounded-lg bg-brand px-4 py-2 font-semibold text-on-brand" href={`/cards/?ids=${memberId}`} target="_blank" rel="noopener">Print card</Link>
             <Button kind="danger" onClick={() => {
               if (confirm("Reissue this card? The old printed card stops working immediately.")) {
                 return run(async () => setCard(await api.post<CardData>(`/members/${memberId}/card/reissue`)), "Card reissued — print the new one");

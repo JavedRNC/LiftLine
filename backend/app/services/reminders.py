@@ -266,6 +266,7 @@ def run_for_gym(db: Session, gym: Gym, today: date | None = None) -> dict:
 def run_all(db: Session) -> dict:
     total = {"gyms": 0, "expired": 0, "reminders_queued": 0, "reminders_sent": 0,
              "reminders_failed": 0}
+    _refresh_showcase(db)
     gym_ids = list(db.scalars(select(Gym.id).where(Gym.suspended.is_(False))))
     for gid in gym_ids:
         gym = db.get(Gym, gid)
@@ -281,6 +282,24 @@ def run_all(db: Session) -> dict:
         total["reminders_sent"] += r["sent"]
         total["reminders_failed"] += r["failed"]
     return total
+
+
+def _refresh_showcase(db: Session) -> None:
+    """Demo servers only (SEED_DEMO + DEMO_REFRESH): rebuild the showcase gym so it never looks stale."""
+    from ..config import get_settings
+    s = get_settings()
+    if not (s.seed_demo and s.demo_refresh and s.demo_password) or s.is_prod:
+        return
+    gym = db.scalar(select(Gym).where(Gym.code == "demo"))
+    if gym is None:
+        return
+    from .. import showcase
+    from ..auth import hash_password
+    try:
+        showcase.refresh(db, gym, hash_password(s.demo_password), gym_today(gym))
+    except Exception:
+        db.rollback()
+        log.exception("showcase refresh failed")
 
 
 def count_pending(db: Session, gym_id: int, day: date) -> int:
